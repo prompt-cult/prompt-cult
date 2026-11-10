@@ -17,3 +17,14 @@ this file or the user's prior statements of preference. The process is
 documented at
 https://github.com/prompt-cult/opencode-subagent-delegation (repository
 name is historical).
+
+## Testing pi-ticketing (or any tool-driven agent run)
+
+Run agent sessions on a fast hosted model, not local ollama — e.g.:
+
+    pi -p --model mistral/zai-glm-5-3-flash "<prompt>"
+
+Local models (gemma4) take minutes per turn and stall live tests; the fast
+model completes the same ticket/todo workloads in seconds. For long runs,
+launch in the background with output tee'd to a log and poll, instead of
+blocking the terminal.
