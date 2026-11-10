@@ -42,6 +42,20 @@ and subagent delegation with injected ticket namespaces.
 - **Namespace Injection** — delegatees receive `TICKET_ROLLOUT_ID` in their
   environment; their writes are stamped with it automatically.
 
+## Install
+
+Two routes: into a target git repo (project-local), or into your global pi
+config (every project, this user).
+
+```sh
+make install-repo DEST=~/work/some-repo   # project-local → some-repo/.pi/
+make install-global                       # → ~/.pi/agent/extensions/pi-ticketing/
+```
+
+Project-local extensions load after you trust the project; run `/reload` in a
+live session to pick one up immediately. To try it without installing:
+`pi -e ./extensions/index.ts`.
+
 ## Versioning
 
 Each release is tagged `v<pi-version>-<short-sha>` against the pi release it
