@@ -12,14 +12,12 @@ contain the user's exact instructions, design discussions, tool calls, failed
 approaches, and decisions that never made it into a final report. The problem
 is that much of that history is buried in harness-specific files.
 
-**[`total-recall`](https://github.com/prompt-cult/total-recall) turns those
+**[`total-recall`](https://prompt-cult.github.io/total-recall/) turns those
 local rollout stores into queryable long-term memory.** It is both a CLI and
 an MCP server, with a bundled skill that teaches an agent how to list
 sessions, inspect a rollout, extract exact records, build search indexes, and
 optionally summarise older work. Repository:
-[`prompt-cult/total-recall`](https://github.com/prompt-cult/total-recall) ·
-Documentation:
-[https://prompt-cult.github.io/total-recall/](https://prompt-cult.github.io/total-recall/)
+[`prompt-cult/total-recall`](https://github.com/prompt-cult/total-recall)
 
 It currently supports **OpenCode, Mistral Vibe, Codex, and Pi**. OpenCode and
 Vibe are currently the most heavily tested by the OP; please volunteer to help
