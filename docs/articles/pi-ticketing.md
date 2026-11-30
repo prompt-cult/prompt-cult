@@ -2,7 +2,9 @@
 
 **Tickets, todos, and delegation for pi. One SQLite file. Every session, every repo.**
 
-`pi-ticketing` is the pi-native port of the same ticketing contract that powers
+[`pi-ticketing`](https://github.com/prompt-cult/pi-ticketing) ·
+[Site](https://prompt-cult.github.io/pi-ticketing/) — the pi-native port of the
+same ticketing contract that powers
 [mistral-vibe-ticketing](https://github.com/prompt-cult/mistral-vibe-ticketing).
 It provides a Jira-like experience for pi agents: immutable records with
 append-only comment streams, a hot todo list that mirrors status onto tickets,

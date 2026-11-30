@@ -44,11 +44,13 @@ Source: https://prompt-cult.github.io/prompt-cult/articles/total-recall-and-org-
 
 # Total-recall and the tools of prompt-cult
 
-total-recall is the organisation's memory tool: an MCP server that compacts
-agent sessions with Mercury 2.5 and mines their rollout logs with a
-full-text index. Compaction returns the state of a session — accomplished,
-current work, files, next steps, key decisions. Search runs over per-session
-shadow indexes; a session profile reports size, role counts, and events.
+[`total-recall`](https://github.com/prompt-cult/total-recall) ·
+[Documentation](https://prompt-cult.github.io/total-recall/) — the
+organisation's memory tool: an MCP server that compacts agent sessions with
+Mercury 2.5 and mines their rollout logs with a full-text index. Compaction
+returns the state of a session — accomplished, current work, files, next
+steps, key decisions. Search runs over per-session shadow indexes; a session
+profile reports size, role counts, and events.
 
 It earned its keep in the vanilla-pod-js run. Three mapper agents died on
 API errors after writing partial notes, and their findings never reached a
@@ -77,8 +79,10 @@ Source: https://prompt-cult.github.io/prompt-cult/articles/lua-lunet-uvrr-core-w
 
 # Week note: lua-lunet/uvrr-core
 
-uVRR — Unbounded Viewstamped Replication Revisited — as an embeddable,
-FFI-friendly, sans-I/O replication core.
+[`uvr-core`](https://github.com/lua-lunet/uvr-core) — Unbounded Viewstamped
+Replication Revisited — as an embeddable, FFI-friendly, sans-I/O
+replication core. Documentation:
+[https://lua-lunet.github.io/uvr-core/](https://lua-lunet.github.io/uvr-core/)
 
 The week's work was the failover story, told as a rung ladder: a narrated,
 bookmarkable walk through a view change. Rung seven ran the quorum race —
@@ -102,7 +106,8 @@ Source: https://prompt-cult.github.io/prompt-cult/articles/lua-lunet-lunet-locks
 
 # Week note: lua-lunet/lunet-locks
 
-lunet-locks is an advisory locks server built on the Rust FFI uVRR core.
+[`lunet-locks`](https://github.com/lua-lunet/lunet-locks) is an advisory locks
+server built on the Rust FFI uVRR core.
 
 The week was integration and CI: the PAXE datagram-encryption core came in
 at v0.2.0 and went out again as v0.3.0 (startup check, a sodium-dynamic
@@ -121,7 +126,8 @@ Source: https://prompt-cult.github.io/prompt-cult/articles/lua-lunet-paxe-core-w
 
 # Week note: lua-lunet/paxe-core
 
-paxe-core is the PAXE datagram-encryption core that lunet-locks consumes.
+[`paxe-core`](https://github.com/lua-lunet/paxe-core) is the PAXE
+datagram-encryption core that lunet-locks consumes.
 
 The week cut a release and widened a pipe. Version 0.2.0 widened the
 channel to u32 and now derives the payload length from the datagram's
@@ -136,7 +142,8 @@ Source: https://prompt-cult.github.io/prompt-cult/articles/lua-lunet-lunet-corfu
 
 # Week note: lua-lunet/lunet-corfu
 
-lunet-corfu is a model-driven first walking skeleton in the lunet
+[`lunet-corfu`](https://github.com/lua-lunet/lunet-corfu) is a model-driven
+first walking skeleton in the lunet
 constellation — Corfu-style log service over the uVRR lineage.
 
 The week was making Linux builds honest. The CI job pins rust 1.96 (the
@@ -156,8 +163,8 @@ Source: https://prompt-cult.github.io/prompt-cult/articles/lua-lunet-tbio-core-w
 
 # Week note: lua-lunet/tbio-core
 
-tbio-core is the TigerBeetle IO subsystem, studied and rebuilt for the
-lunet constellation.
+[`tbio-core`](https://github.com/lua-lunet/tbio-core) is the TigerBeetle IO
+subsystem, studied and rebuilt for the lunet constellation.
 
 The week put a boot-read law in place: checksum rot refuses loudly instead
 of limping on, thresholds log their spread, and blocks carry readable state
@@ -171,7 +178,9 @@ Source: https://prompt-cult.github.io/prompt-cult/articles/mistral-vibe-ticketin
 
 # mistral-vibe-ticketing
 
-It provides a Jira-like experience for opencode agents using a single SQLite database.
+[`mistral-vibe-ticketing`](https://github.com/prompt-cult/mistral-vibe-ticketing)
+provides a Jira-like experience for opencode agents using a single SQLite
+database.
 
 ## Key Features
 - **Immutable Records**: Tickets are immutable records with append-only comment streams.
@@ -228,7 +237,9 @@ Source: https://prompt-cult.github.io/prompt-cult/articles/pi-ticketing.md
 
 **Tickets, todos, and delegation for pi. One SQLite file. Every session, every repo.**
 
-`pi-ticketing` is the pi-native port of the same ticketing contract that powers
+[`pi-ticketing`](https://github.com/prompt-cult/pi-ticketing) ·
+[Site](https://prompt-cult.github.io/pi-ticketing/) — the pi-native port of the
+same ticketing contract that powers
 [mistral-vibe-ticketing](https://github.com/prompt-cult/mistral-vibe-ticketing).
 It provides a Jira-like experience for pi agents: immutable records with
 append-only comment streams, a hot todo list that mirrors status onto tickets,

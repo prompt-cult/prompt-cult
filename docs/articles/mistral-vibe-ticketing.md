@@ -1,6 +1,8 @@
 # mistral-vibe-ticketing
 
-It provides a Jira-like experience for opencode agents using a single SQLite database.
+[`mistral-vibe-ticketing`](https://github.com/prompt-cult/mistral-vibe-ticketing)
+provides a Jira-like experience for opencode agents using a single SQLite
+database.
 
 ## Key Features
 - **Immutable Records**: Tickets are immutable records with append-only comment streams.

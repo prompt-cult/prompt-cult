@@ -1,7 +1,7 @@
 # Week note: lua-lunet/tbio-core
 
-tbio-core is the TigerBeetle IO subsystem, studied and rebuilt for the
-lunet constellation.
+[`tbio-core`](https://github.com/lua-lunet/tbio-core) is the TigerBeetle IO
+subsystem, studied and rebuilt for the lunet constellation.
 
 The week put a boot-read law in place: checksum rot refuses loudly instead
 of limping on, thresholds log their spread, and blocks carry readable state

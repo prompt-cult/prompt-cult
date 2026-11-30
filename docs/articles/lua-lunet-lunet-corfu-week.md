@@ -1,6 +1,7 @@
 # Week note: lua-lunet/lunet-corfu
 
-lunet-corfu is a model-driven first walking skeleton in the lunet
+[`lunet-corfu`](https://github.com/lua-lunet/lunet-corfu) is a model-driven
+first walking skeleton in the lunet
 constellation — Corfu-style log service over the uVRR lineage.
 
 The week was making Linux builds honest. The CI job pins rust 1.96 (the

@@ -1,7 +1,9 @@
 # Week note: lua-lunet/uvrr-core
 
-uVRR — Unbounded Viewstamped Replication Revisited — as an embeddable,
-FFI-friendly, sans-I/O replication core.
+[`uvr-core`](https://github.com/lua-lunet/uvr-core) — Unbounded Viewstamped
+Replication Revisited — as an embeddable, FFI-friendly, sans-I/O
+replication core. Documentation:
+[https://lua-lunet.github.io/uvr-core/](https://lua-lunet.github.io/uvr-core/)
 
 The week's work was the failover story, told as a rung ladder: a narrated,
 bookmarkable walk through a view change. Rung seven ran the quorum race —

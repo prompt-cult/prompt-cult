@@ -15,7 +15,7 @@
     {
       "slug": "total-recall-and-org-tools",
       "title": "Total-recall and the tools of prompt-cult",
-      "excerpt": "total-recall is the organisation's memory tool: an MCP server that compacts agent sessions with Mercury 2.5 and mines their rollout logs with a full-text index. Compaction returns the state of a session — accomplished, current work, files, next steps, key decisions. Search runs over per-session shadow indexes; a session profile reports size, role counts, and events.",
+      "excerpt": "total-recall · Documentation — the organisation's memory tool: an MCP server that compacts agent sessions with Mercury 2.5 and mines their rollout logs with a full-text index. Compaction returns the state of a session — accomplished, current work, files, next steps, key decisions. Search runs over per-session shadow indexes; a session profile reports size, role counts, and events.",
       "source": "articles/total-recall-and-org-tools.md",
       "permalink": "posts/total-recall-and-org-tools.html",
       "article": "posts/total-recall-and-org-tools-article.html"
@@ -23,7 +23,7 @@
     {
       "slug": "lua-lunet-uvrr-core-week",
       "title": "Week note: lua-lunet/uvrr-core",
-      "excerpt": "uVRR — Unbounded Viewstamped Replication Revisited — as an embeddable, FFI-friendly, sans-I/O replication core.",
+      "excerpt": "uvr-core — Unbounded Viewstamped Replication Revisited — as an embeddable, FFI-friendly, sans-I/O replication core. Documentation: https://lua-lunet.github.io/uvr-core/",
       "source": "articles/lua-lunet-uvrr-core-week.md",
       "permalink": "posts/lua-lunet-uvrr-core-week.html",
       "article": "posts/lua-lunet-uvrr-core-week-article.html"
@@ -63,7 +63,7 @@
     {
       "slug": "mistral-vibe-ticketing",
       "title": "mistral-vibe-ticketing",
-      "excerpt": "It provides a Jira-like experience for opencode agents using a single SQLite database.",
+      "excerpt": "mistral-vibe-ticketing provides a Jira-like experience for opencode agents using a single SQLite database.",
       "source": "articles/mistral-vibe-ticketing.md",
       "permalink": "posts/mistral-vibe-ticketing.html",
       "article": "posts/mistral-vibe-ticketing-article.html"
