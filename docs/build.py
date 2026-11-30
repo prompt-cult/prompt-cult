@@ -239,9 +239,10 @@ def render_shell(post, posts, is_home=False):
   <a class="skip-link" href="#reader">Skip to article</a>
   <div class="site-shell">
     <aside class="sidebar">
-      <a class="brand" href="{home_href}" aria-label="prompt-cult field notes home">
+      <a class="brand" href="{home_href}" aria-label="p/ prompt-cult field notes home">
         <span class="brand-mark" aria-hidden="true">p/</span>
-        <span class="brand-name"><strong>prompt-cult</strong><span>field notes</span></span>
+        <span class="brand-name"><strong>prompt-cult</strong>
+          <span>field notes</span></span>
       </a>
       <p class="sidebar-intro">Skills, documentation, sessions, and the work behind them.</p>
       <div class="section-label"><span>Dispatches</span><span>{len(posts):02d}</span></div>
@@ -310,9 +311,10 @@ def render_catalog():
 {page_head("Skills & tools — prompt-cult", "Skills, tooling, and related organisations from prompt-cult.", "assets/site.css", "catalog.html")}
 <body class="catalog-page">
   <header class="catalog-header">
-    <a class="brand brand-on-light" href="index.html" aria-label="prompt-cult field notes home">
+    <a class="brand brand-on-light" href="index.html" aria-label="p/ prompt-cult field notes home">
       <span class="brand-mark" aria-hidden="true">p/</span>
-      <span class="brand-name"><strong>prompt-cult</strong><span>field notes</span></span>
+      <span class="brand-name"><strong>prompt-cult</strong>
+          <span>field notes</span></span>
     </a>
     <a class="catalog-home" href="index.html"><span aria-hidden="true">←</span> Home</a>
   </header>

@@ -64,8 +64,12 @@ and subagent delegation with injected ticket namespaces.</p>
 <h2>Install</h2>
 <p>Two routes: into a target git repo (project-local), or into your global pi
 config (every project, this user).</p>
-<pre><code class="language-sh">make install-repo DEST=~/work/some-repo   # project-local → some-repo/.pi/
-make install-global                       # → ~/.pi/agent/extensions/pi-ticketing/
+<pre><code class="language-sh"># Project-local install
+make install-repo \
+  DEST=~/work/some-repo
+
+# Global install for this user
+make install-global
 </code></pre>
 <p>Project-local extensions load after you trust the project; run <code>/reload</code> in a
 live session to pick one up immediately. To try it without installing:

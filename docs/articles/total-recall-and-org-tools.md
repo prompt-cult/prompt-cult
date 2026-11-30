@@ -19,12 +19,6 @@ Other tools in the org:
 - [json-type-definition-RFC-8927](https://github.com/prompt-cult/json-type-definition-RFC-8927)
   — jtd-codegen, the ahead-of-time JTD validator generator for JavaScript,
   Lua, Python, Rust, and WASM; the tool the vanilla-pod-js skill builds on.
-- [opencode-subagent-delegation](https://github.com/prompt-cult/opencode-subagent-delegation)
-  — the delegation process this whole pipeline ran on: one spec per item,
-  one agent per spec, agents stage and never commit, the orchestrator
-  reviews and commits. Tool-agnostic by design.
-- [vps-grapevine](https://github.com/prompt-cult/vps-grapevine) — a
-  long-running remote agent for managing EU-based VPS hosts.
 - [git-veil](https://github.com/prompt-cult/git-veil) — encryption of your
   secrets within your git repo.
 - [ssh-tunnel-manager](https://github.com/prompt-cult/ssh-tunnel-manager) —

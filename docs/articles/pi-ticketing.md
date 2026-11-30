@@ -47,8 +47,12 @@ Two routes: into a target git repo (project-local), or into your global pi
 config (every project, this user).
 
 ```sh
-make install-repo DEST=~/work/some-repo   # project-local → some-repo/.pi/
-make install-global                       # → ~/.pi/agent/extensions/pi-ticketing/
+# Project-local install
+make install-repo \
+  DEST=~/work/some-repo
+
+# Global install for this user
+make install-global
 ```
 
 Project-local extensions load after you trust the project; run `/reload` in a

@@ -130,7 +130,7 @@ a:focus-visible {
 .brand-name > span {
   color: var(--sidebar-muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
@@ -151,7 +151,7 @@ a:focus-visible {
   color: #d6d9d0;
   border-bottom: 1px solid #3a3e37;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -214,13 +214,13 @@ a:focus-visible {
 
 .post-number {
   padding-top: 2px;
-  color: #7f8679;
+  color: #92998b;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .is-current .post-number {
-  color: var(--accent);
+  color: #eb7954;
 }
 
 .post-copy {
@@ -241,7 +241,7 @@ a:focus-visible {
   display: -webkit-box;
   overflow: hidden;
   color: var(--sidebar-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -266,7 +266,7 @@ a:focus-visible {
   color: var(--sidebar-muted);
   border-top: 1px solid #3a3e37;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
@@ -296,7 +296,7 @@ a:focus-visible {
   background: var(--panel);
   border-bottom: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .reader-toolbar a {
@@ -365,7 +365,7 @@ a:focus-visible {
   color: var(--muted);
   border-bottom: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -507,7 +507,7 @@ a:focus-visible {
   color: var(--muted);
   border-top: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .article-footer a {
@@ -542,7 +542,7 @@ a:focus-visible {
 
 .catalog-home {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   text-decoration: none;
 }
 
@@ -561,7 +561,7 @@ a:focus-visible {
   margin: 0 0 22px;
   color: var(--accent-dark);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
@@ -596,7 +596,7 @@ a:focus-visible {
   margin: 7px 0 0;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.1em;
   line-height: 1.6;
@@ -615,7 +615,7 @@ a:focus-visible {
   margin: 0 0 20px;
   color: var(--accent-dark);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -650,7 +650,7 @@ a:focus-visible {
 .catalog-card li a {
   color: var(--accent-dark);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   text-decoration: none;
 }
 
@@ -668,7 +668,7 @@ a:focus-visible {
   color: var(--muted);
   border-top: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .catalog-footer code {
@@ -689,7 +689,7 @@ a:focus-visible {
 
 .print-home {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   text-decoration: none;
 }
 
@@ -702,7 +702,7 @@ a:focus-visible {
   margin: 42px 0 14px;
   color: var(--accent-dark);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
@@ -771,7 +771,7 @@ a:focus-visible {
   color: var(--muted);
   border-top: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .print-footer a {
@@ -932,7 +932,7 @@ a:focus-visible {
     min-height: 54px;
     gap: 12px;
     padding: 0 16px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .reader-actions {
