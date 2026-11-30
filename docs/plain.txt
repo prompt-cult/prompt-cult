@@ -319,8 +319,8 @@ an agent how to list sessions, inspect a rollout, extract exact records, build
 search indexes, and optionally summarise older work.
 
 It currently supports **OpenCode, Mistral Vibe, Codex, and Pi**. OpenCode and
-Vibe are the most heavily tested by the user. If you want to help, test it on
-your favourite harness and send a pull request.
+Vibe are currently the most heavily tested by the OP; please volunteer to help
+expand the testing and to contribute code!
 
 The result is a simple division of labour: the context window is for working;
 the session store is for remembering.
