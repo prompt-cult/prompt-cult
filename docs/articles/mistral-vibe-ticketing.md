@@ -1,6 +1,6 @@
 # mistral-vibe-ticketing
 
-`mistral-vibe-ticketing` is a port of `opencode-ticketing` (v2.2.1) to a Mistral Vibe plugin. It provides a Jira-like experience for opencode agents using a single SQLite database.
+It provides a Jira-like experience for opencode agents using a single SQLite database.
 
 ## Key Features
 - **Immutable Records**: Tickets are immutable records with append-only comment streams.
@@ -11,8 +11,7 @@
 Includes: `ticket_add`, `ticket_get`, `ticket_list`, `ticket_comment`, `ticket_status`, `ticket_rules`, `ticket_help`.
 
 ## Detailed Description
-Port of opencode-ticketing
-(v2.2.1) to a Mistral Vibe plugin (Agent Plugins 1.0 + `ai.mistral.vibe`
+Mistral Vibe plugin (Agent Plugins 1.0 + `ai.mistral.vibe`
 extensions). Registration layer only — the contract is unchanged:
 
 - A ticket is an IMMUTABLE record with an APPEND-ONLY comment stream; STATUS

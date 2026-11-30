@@ -63,18 +63,10 @@
     {
       "slug": "mistral-vibe-ticketing",
       "title": "mistral-vibe-ticketing",
-      "excerpt": "mistral-vibe-ticketing is a port of opencode-ticketing (v2.2.1) to a Mistral Vibe plugin. It provides a Jira-like experience for opencode agents using a single SQLite database.",
+      "excerpt": "It provides a Jira-like experience for opencode agents using a single SQLite database.",
       "source": "articles/mistral-vibe-ticketing.md",
       "permalink": "posts/mistral-vibe-ticketing.html",
       "article": "posts/mistral-vibe-ticketing-article.html"
-    },
-    {
-      "slug": "opencode-ticketing",
-      "title": "opencode-ticketing",
-      "excerpt": "Jira for your opencode agents. One SQLite file. Every session, every repo.",
-      "source": "articles/opencode-ticketing.md",
-      "permalink": "posts/opencode-ticketing.html",
-      "article": "posts/opencode-ticketing-article.html"
     },
     {
       "slug": "pi-ticketing",
