@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="tbio-core is the TigerBeetle IO subsystem, studied and rebuilt for the lunet constellation.">
+    <title>Week note: lua-lunet/tbio-core — prompt-cult</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+<body class="article-page">
+  <main class="article-document">
+    <header class="article-meta">
+      <span>Field note 07</span>
+      <span>prompt-cult</span>
+    </header>
+    <article class="article-body">
+<h1>Week note: lua-lunet/tbio-core</h1>
+<p>tbio-core is the TigerBeetle IO subsystem, studied and rebuilt for the
+lunet constellation.</p>
+<p>The week put a boot-read law in place: checksum rot refuses loudly instead
+of limping on, thresholds log their spread, and blocks carry readable state
+strings. The native build target now reads the cargo target arch for its
+CPU feature set — the vendored checksum's comptime assert needs both aes
+and avx on x86_64, so a native amd64 build carries baseline plus aes plus
+avx, where baseline plus aes alone left the assert unreachable.</p>
+    </article>
+    <footer class="article-footer">
+      <a href="../index.html" target="_top">← All field notes</a>
+      <a href="lua-lunet-tbio-core-week.html" target="_top">Permalink</a>
+      <a href="../articles/lua-lunet-tbio-core-week.md" target="_blank" rel="noopener noreferrer">Source Markdown</a>
+    </footer>
+  </main>
+</body>
+</html>

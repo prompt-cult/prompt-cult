@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "title": "prompt-cult — field notes",
+  "home": "index.html",
+  "catalog": "catalog.html",
+  "posts": [
+    {
+      "slug": "vanilla-pod-js-consolidated",
+      "title": "Week note: vanilla-pod-js, consolidated",
+      "excerpt": "vanilla-pod-js is the organisation's first published skill: framework-free browser JavaScript with JTD schemas compiled ahead of time into dependency-free validators, frozen immutable data at the trust boundary, typed fetchers over NDJSON row streams that fail closed, and JSDoc checked by tsc without transpiling. Skill: SKILL.md; fixture: fixture/.",
+      "source": "articles/vanilla-pod-js-consolidated.md",
+      "permalink": "posts/vanilla-pod-js-consolidated.html",
+      "article": "posts/vanilla-pod-js-consolidated-article.html"
+    },
+    {
+      "slug": "total-recall-and-org-tools",
+      "title": "Total-recall and the tools of prompt-cult",
+      "excerpt": "total-recall is the organisation's memory tool: an MCP server that compacts agent sessions with Mercury 2.5 and mines their rollout logs with a full-text index. Compaction returns the state of a session — accomplished, current work, files, next steps, key decisions. Search runs over per-session shadow indexes; a session profile reports size, role counts, and events.",
+      "source": "articles/total-recall-and-org-tools.md",
+      "permalink": "posts/total-recall-and-org-tools.html",
+      "article": "posts/total-recall-and-org-tools-article.html"
+    },
+    {
+      "slug": "lua-lunet-uvrr-core-week",
+      "title": "Week note: lua-lunet/uvrr-core",
+      "excerpt": "uVRR — Unbounded Viewstamped Replication Revisited — as an embeddable, FFI-friendly, sans-I/O replication core.",
+      "source": "articles/lua-lunet-uvrr-core-week.md",
+      "permalink": "posts/lua-lunet-uvrr-core-week.html",
+      "article": "posts/lua-lunet-uvrr-core-week-article.html"
+    },
+    {
+      "slug": "lua-lunet-lunet-locks-week",
+      "title": "Week note: lua-lunet/lunet-locks",
+      "excerpt": "lunet-locks is an advisory locks server built on the Rust FFI uVRR core.",
+      "source": "articles/lua-lunet-lunet-locks-week.md",
+      "permalink": "posts/lua-lunet-lunet-locks-week.html",
+      "article": "posts/lua-lunet-lunet-locks-week-article.html"
+    },
+    {
+      "slug": "lua-lunet-paxe-core-week",
+      "title": "Week note: lua-lunet/paxe-core",
+      "excerpt": "paxe-core is the PAXE datagram-encryption core that lunet-locks consumes.",
+      "source": "articles/lua-lunet-paxe-core-week.md",
+      "permalink": "posts/lua-lunet-paxe-core-week.html",
+      "article": "posts/lua-lunet-paxe-core-week-article.html"
+    },
+    {
+      "slug": "lua-lunet-lunet-corfu-week",
+      "title": "Week note: lua-lunet/lunet-corfu",
+      "excerpt": "lunet-corfu is a model-driven first walking skeleton in the lunet constellation — Corfu-style log service over the uVRR lineage.",
+      "source": "articles/lua-lunet-lunet-corfu-week.md",
+      "permalink": "posts/lua-lunet-lunet-corfu-week.html",
+      "article": "posts/lua-lunet-lunet-corfu-week-article.html"
+    },
+    {
+      "slug": "lua-lunet-tbio-core-week",
+      "title": "Week note: lua-lunet/tbio-core",
+      "excerpt": "tbio-core is the TigerBeetle IO subsystem, studied and rebuilt for the lunet constellation.",
+      "source": "articles/lua-lunet-tbio-core-week.md",
+      "permalink": "posts/lua-lunet-tbio-core-week.html",
+      "article": "posts/lua-lunet-tbio-core-week-article.html"
+    },
+    {
+      "slug": "total-recall-skill",
+      "title": "Give your agents a memory they can actually query",
+      "excerpt": "Agent sessions are valuable long after the live context window fills. They contain the user's exact instructions, design discussions, tool calls, failed approaches, and decisions that never made it into a final report. The problem is that much of that history is buried in harness-specific files.",
+      "source": "articles/total-recall-skill.md",
+      "permalink": "posts/total-recall-skill.html",
+      "article": "posts/total-recall-skill-article.html",
+      "date": "2026-11-30",
+      "description": "A local-first skill for finding, extracting, and indexing agent session history, with optional Mercury summaries."
+    }
+  ]
+}

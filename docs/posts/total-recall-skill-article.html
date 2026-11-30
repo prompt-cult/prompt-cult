@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="A local-first skill for finding, extracting, and indexing agent session history, with optional Mercury summaries.">
+    <title>Give your agents a memory they can actually query — prompt-cult</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+<body class="article-page">
+  <main class="article-document">
+    <header class="article-meta">
+      <span>Field note 08 / <time datetime="2026-11-30">2026-11-30</time></span>
+      <span>prompt-cult</span>
+    </header>
+    <article class="article-body">
+<h1>Give your agents a memory they can actually query</h1>
+<p>Agent sessions are valuable long after the live context window fills. They
+contain the user's exact instructions, design discussions, tool calls, failed
+approaches, and decisions that never made it into a final report. The problem
+is that much of that history is buried in harness-specific files.</p>
+<p><strong>total-recall turns those local rollout stores into queryable long-term
+memory.</strong> It is both a CLI and an MCP server, with a bundled skill that teaches
+an agent how to list sessions, inspect a rollout, extract exact records, build
+search indexes, and optionally summarise older work.</p>
+<p>The result is a simple division of labour: the context window is for working;
+the session store is for remembering.</p>
+<h2>Pass by reference, not by prompt dump</h2>
+<p>The design follows the
+<a href="https://arxiv.org/abs/2607.20709">NOOA paper</a>: pass historical rollouts by
+reference instead of serialising the whole program state into a prompt.</p>
+<p>An agent gets a bounded preview of past events and can follow references to
+larger records when needed. That makes history useful without forcing every
+old tool result, reasoning trace, and file payload into the current request.
+Search can locate the moment something happened; extraction can then recover
+the exact source record.</p>
+<p>This is the difference between an agent that says “I think we discussed this”
+and one that can show the relevant user message, tool call, or compaction
+boundary.</p>
+<h2>Local-first, read-only mining</h2>
+<p>Every supported harness already writes session history to disk. total-recall
+reads those existing stores rather than requiring a separate upload or a new
+logging pipeline.</p>
+<p>The source stores are opened read-only. Derived data goes into disposable
+shadow folders beside the store, never inside it:</p>
+<ul>
+<li>one full-text index per session;</li>
+<li>a profile cache per session;</li>
+<li>an inspectable summary cache with block coverage and text parts.</li>
+</ul>
+<p>Those shadow folders can be deleted and rebuilt. They are caches, not the
+system of record.</p>
+<p>Four harness adapters cover SQLite and file-based JSONL/content-addressed
+stores. Each MCP server instance binds to one harness, while the CLI selects
+one with <code>--harness &lt;name&gt;</code>. That gives scripts and agents the same core
+workflow across different local session formats.</p>
+<h2>Find the moment, then extract the evidence</h2>
+<p>The skill's strength is the combination of ranked discovery and exact
+recovery.</p>
+<p><code>index_sessions</code> builds or refreshes per-session
+<a href="https://github.com/quickwit-oss/tantivy">tantivy</a> indexes. Available message
+content and thinking are indexed, with session id, role, timestamp, and sequence
+number stored for display. Search merges the strongest hits across the selected
+sessions and marks matches that came from thinking rather than visible text.</p>
+<p>For a verbatim question, however, search is only the locator. <code>extract_by_type</code>
+returns the underlying records. It can select user messages, assistant text,
+tool activity, thinking, todo history, compaction points, and question/answer
+pairs. <code>extract_user_messages</code> focuses on what the user actually said, and
+<code>extract_messages</code> provides the normalised message stream over MCP.</p>
+<p>That separation matters. A search fragment helps an agent find a promising
+session; extraction lets it check the claim against the source.</p>
+<p>A minimal CLI workflow looks like this:</p>
+<pre><code class="language-bash">total-recall --harness &lt;name&gt; list
+total-recall --harness &lt;name&gt; index --hours 24
+total-recall --harness &lt;name&gt; do-android-dream-of-electric-sheep \
+  --query &quot;why did we change the interface&quot; --hours 48
+</code></pre>
+<p>The MCP surface exposes the same operations to an agent through JSON-RPC 2.0
+over stdio. Start the server with:</p>
+<pre><code class="language-bash">total-recall mcp --harness &lt;name&gt;
+</code></pre>
+<p>The generated MCP schemas and <code>total-recall --help</code> are the parameter
+authorities for each installed version.</p>
+<h2>Bounded output without silent loss</h2>
+<p>History can be enormous. total-recall therefore treats response size as a
+first-class contract rather than an afterthought.</p>
+<p>MCP extraction defaults to 100 records, with a maximum of 1,000, and an 8 MiB
+response budget. Metadata reports the total, offset, limits, and any clamped
+record indices. When a record array exceeds its byte budget, the response keeps
+a valid, never-torn prefix and appends an EOF marker naming a private JSONL
+overflow file. That file contains every selected record after any explicit
+per-record clamp and is pruned after 24 hours.</p>
+<p>There are two distinct controls:</p>
+<ul>
+<li><strong>Byte-budget overflow</strong> moves every selected record into the overflow file;
+  it does not itself clamp their content.</li>
+<li><strong><code>max_record_bytes</code></strong> explicitly limits individual records. A positive value
+  can truncate content. Setting it to <code>0</code> disables per-record clamping and is
+  the exact-fidelity choice for native tool inputs and results.</li>
+</ul>
+<p>CLI extraction is unbounded unless <code>--limit</code> or <code>--max-bytes</code> is supplied;
+<code>--max-record-bytes</code> independently clamps each record. These are deliberate
+differences between an agent-facing MCP response and a script's stdout stream.</p>
+<p>The practical rule is simple: use bounded responses for routine exploration,
+follow the overflow report when you need the full selection, and disable
+per-record clamping when exact reproduction matters.</p>
+<h2>Optional summaries, not a mandatory model dependency</h2>
+<p>The core mining path needs <strong>no API key and no LLM call</strong>. Listing, profiling,
+extraction, indexing, search, and summary-cache inspection all work in a build
+compiled without language-model provider features.</p>
+<p>Mercury summaries are an optional layer. <code>summarise_from</code> can summarise from
+the first unsummarised message id, and <code>prior_period_summary</code> provides an
+orientation to an earlier period of work. The summary cache makes that work
+inspectable: block ranges, type counts, character and token estimates, the
+unsummarised tail, and a one-block rollback operation. Inspecting or rolling
+back the cache does not call a model.</p>
+<p>When a summary is requested, the assembled prompt is sent to the configured
+model service and the usual provider credentials are required. Local-first
+mining should not be confused with local-only summarisation.</p>
+<h2>A skill for the work between sessions</h2>
+<p>total-recall is at its best when an agent needs to recover context rather than
+merely produce more text:</p>
+<ul>
+<li>find the session where a design decision was made;</li>
+<li>recover a user's exact wording;</li>
+<li>inspect tool input and output without guessing from a summary;</li>
+<li>search reasoning that never became a visible assistant message;</li>
+<li>reconstruct todo or compaction history;</li>
+<li>continue work with a clear account of what is already cached and what remains.</li>
+</ul>
+<p>It does not replace the harness's live context, and it does not make every
+historical fact correct. It makes the historical record reachable, inspectable,
+and bounded enough to use.</p>
+<p>That is a powerful foundation for durable agent memory: your rollout files stay
+on your machine, your source stores stay read-only, and the skill gives your
+agent a disciplined way to search them when the context window is no longer
+enough.</p>
+<p>See the <a href="https://prompt-cult.github.io/total-recall/">public documentation</a> for
+installation, MCP registration, configuration, and the full tool reference.</p>
+    </article>
+    <footer class="article-footer">
+      <a href="../index.html" target="_top">← All field notes</a>
+      <a href="total-recall-skill.html" target="_top">Permalink</a>
+      <a href="../articles/total-recall-skill.md" target="_blank" rel="noopener noreferrer">Source Markdown</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,82 +1,125 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>prompt-cult — skills, docs, sessions</title>
-<style>
-  body { font: 16px/1.6 -apple-system, "Helvetica Neue", Helvetica, sans-serif; color: #1a1a1a; margin: 0; background: #fafafa; }
-  header { border-bottom: 1px solid #ddd; padding: 24px 24px 16px; background: #fff; }
-  h1 { margin: 0 0 4px; font-size: 22px; }
-  header p { margin: 0; color: #555; }
-  main { max-width: 880px; margin: 0 auto; padding: 24px; }
-  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #e3e3e3; padding-bottom: 6px; margin-top: 32px; }
-  .card { border: 1px solid #ddd; border-radius: 8px; padding: 16px 20px; background: #fff; margin: 16px 0; }
-  .card h3 { margin: 0 0 6px; font-size: 17px; }
-  .card p { margin: 0 0 10px; color: #444; }
-  .card ul { margin: 0; padding-left: 20px; }
-  a { color: #0a5cad; text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  code { font-family: ui-monospace, Menlo, monospace; font-size: 14px; background: #f0f0f0; padding: 1px 5px; border-radius: 4px; }
-  footer { border-top: 1px solid #ddd; padding: 16px 24px; color: #777; font-size: 14px; background: #fff; }
-</style>
-</head>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="vanilla-pod-js is the organisation&#x27;s first published skill: framework-free browser JavaScript with JTD schemas compiled ahead of time into dependency-free validators, frozen immutable data at the trust boundary, typed fetchers over NDJSON row streams that fail closed, and JSDoc checked by tsc without transpiling. Skill: SKILL.md; fixture: fixture/.">
+    <title>prompt-cult — field notes</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/site.css">
+  </head>
 <body>
-<header>
-  <h1>prompt-cult</h1>
-  <p>Skills, documentation, sessions, and articles. Skills are how-to run-throughs with green fixtures that prove every claim.</p>
-</header>
-<main>
-
-<h2>Skills</h2>
-
-<div class="card">
-  <h3>vanilla-pod-js</h3>
-  <p>Framework-free browser JavaScript with JTD schemas compiled ahead of time into dependency-free validators, frozen immutable data at the trust boundary, typed fetchers over NDJSON row streams that fail closed, and type checking without transpiling. The first skill in the catalog.</p>
-  <ul>
-    <li>Skill run-through: <a href="https://github.com/prompt-cult/prompt-cult/blob/2026.11.06/skills/vanilla-pod-js/SKILL.md">skills/vanilla-pod-js/SKILL.md</a></li>
-    <li>Runnable fixture: <a href="https://github.com/prompt-cult/prompt-cult/tree/2026.11.06/skills/vanilla-pod-js/fixture">skills/vanilla-pod-js/fixture</a></li>
-  </ul>
-</div>
-
-<h2>Tooling in this organisation</h2>
-
-<div class="card">
-  <h3>json-type-definition-RFC-8927</h3>
-  <p>Ahead-of-time RFC 8927 JTD code generator (jtd-codegen) with compatibility suites for JavaScript, Lua, Python, Rust, and WASM. The generator that vanilla-pod-js builds on.</p>
-  <ul>
-    <li>Repository: <a href="https://github.com/prompt-cult/json-type-definition-RFC-8927">prompt-cult/json-type-definition-RFC-8927</a></li>
-    <li>Releases: <a href="https://github.com/prompt-cult/json-type-definition-RFC-8927/releases">prebuilt binaries</a></li>
-  </ul>
-</div>
-
-<h2>Related organisations</h2>
-
-<div class="card">
-  <h3>lua-lunet</h3>
-  <p>Lua and LuaJIT tooling in the same constellation.</p>
-  <ul>
-    <li><a href="https://github.com/lua-lunet">github.com/lua-lunet</a></li>
-  </ul>
-</div>
-
-<h2>Articles</h2>
-
-<div class="card">
-  <ul>
-    <li><a href="articles/vanilla-pod-js-consolidated.md">Week note: vanilla-pod-js, consolidated</a> — from a scatter of repeated gists to one skill with a green fixture: 998 notes, 240 survivors, 17 settled contradictions.</li>
-    <li><a href="articles/total-recall-and-org-tools.md">Total-recall and the tools of prompt-cult</a> — the memory tool that caught what a dead agent almost took with it.</li>
-    <li><a href="articles/lua-lunet-uvrr-core-week.md">Week note: lua-lunet/uvrr-core</a> — the failover story walked to its end: quorum race, view change, rung nine withdrawn.</li>
-    <li><a href="articles/lua-lunet-lunet-locks-week.md">Week note: lua-lunet/lunet-locks</a> — paxe-core intake at v0.3.0, ghcr scopes, and the macOS lane pinned where Zig can still link.</li>
-    <li><a href="articles/lua-lunet-paxe-core-week.md">Week note: lua-lunet/paxe-core</a> — channel to u32, payload length from datagram geometry, two release flavours.</li>
-    <li><a href="articles/lua-lunet-lunet-corfu-week.md">Week note: lua-lunet/lunet-corfu</a> — linux builds honest: pinned rust and Zig, the stack-probe shim, hardened lockfile pins.</li>
-    <li><a href="articles/lua-lunet-tbio-core-week.md">Week note: lua-lunet/tbio-core</a> — the boot-read law: checksum rot refuses loud, and the CPU features read from the target arch.</li>
-  </ul>
-</div>
-
-</main>
-<footer>
-  prompt-cult/prompt-cult — served from <code>docs/</code> on <code>main</code>. Add a card per skill as the catalog grows.
-</footer>
+  <a class="skip-link" href="#reader">Skip to article</a>
+  <div class="site-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html" aria-label="prompt-cult field notes home">
+        <span class="brand-mark" aria-hidden="true">p/</span>
+        <span class="brand-name"><strong>prompt-cult</strong><span>field notes</span></span>
+      </a>
+      <p class="sidebar-intro">Skills, documentation, sessions, and the work behind them.</p>
+      <div class="section-label"><span>Dispatches</span><span>08</span></div>
+      <nav class="post-navigation" aria-label="Articles">
+        <ol class="post-list">
+          <li>
+            <a class="post-link is-current" href="posts/vanilla-pod-js-consolidated.html" aria-current="page">
+              <span class="post-number">01</span>
+              <span class="post-copy">
+                <span class="post-title">Week note: vanilla-pod-js, consolidated</span>
+                <span class="post-excerpt">vanilla-pod-js is the organisation&#x27;s first published skill: framework-free browser JavaScript with JTD schemas compiled ahead of time into dependency-free validators, frozen immutable data at the trust boundary, typed fetchers over NDJSON row streams that fail closed, and JSDoc checked by tsc without transpiling. Skill: SKILL.md; fixture: fixture/.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="posts/total-recall-and-org-tools.html">
+              <span class="post-number">02</span>
+              <span class="post-copy">
+                <span class="post-title">Total-recall and the tools of prompt-cult</span>
+                <span class="post-excerpt">total-recall is the organisation&#x27;s memory tool: an MCP server that compacts agent sessions with Mercury 2.5 and mines their rollout logs with a full-text index. Compaction returns the state of a session — accomplished, current work, files, next steps, key decisions. Search runs over per-session shadow indexes; a session profile reports size, role counts, and events.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="posts/lua-lunet-uvrr-core-week.html">
+              <span class="post-number">03</span>
+              <span class="post-copy">
+                <span class="post-title">Week note: lua-lunet/uvrr-core</span>
+                <span class="post-excerpt">uVRR — Unbounded Viewstamped Replication Revisited — as an embeddable, FFI-friendly, sans-I/O replication core.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="posts/lua-lunet-lunet-locks-week.html">
+              <span class="post-number">04</span>
+              <span class="post-copy">
+                <span class="post-title">Week note: lua-lunet/lunet-locks</span>
+                <span class="post-excerpt">lunet-locks is an advisory locks server built on the Rust FFI uVRR core.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="posts/lua-lunet-paxe-core-week.html">
+              <span class="post-number">05</span>
+              <span class="post-copy">
+                <span class="post-title">Week note: lua-lunet/paxe-core</span>
+                <span class="post-excerpt">paxe-core is the PAXE datagram-encryption core that lunet-locks consumes.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="posts/lua-lunet-lunet-corfu-week.html">
+              <span class="post-number">06</span>
+              <span class="post-copy">
+                <span class="post-title">Week note: lua-lunet/lunet-corfu</span>
+                <span class="post-excerpt">lunet-corfu is a model-driven first walking skeleton in the lunet constellation — Corfu-style log service over the uVRR lineage.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="posts/lua-lunet-tbio-core-week.html">
+              <span class="post-number">07</span>
+              <span class="post-copy">
+                <span class="post-title">Week note: lua-lunet/tbio-core</span>
+                <span class="post-excerpt">tbio-core is the TigerBeetle IO subsystem, studied and rebuilt for the lunet constellation.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="posts/total-recall-skill.html">
+              <span class="post-number">08</span>
+              <span class="post-copy">
+                <span class="post-title">Give your agents a memory they can actually query</span>
+                <span class="post-excerpt">Agent sessions are valuable long after the live context window fills. They contain the user&#x27;s exact instructions, design discussions, tool calls, failed approaches, and decisions that never made it into a final report. The problem is that much of that history is buried in harness-specific files.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ol>
+      </nav>
+      <footer class="sidebar-footer">
+        <a href="catalog.html">Skills &amp; tools</a>
+        <a href="https://github.com/prompt-cult/prompt-cult" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </footer>
+    </aside>
+    <main class="reader" id="reader">
+      <header class="reader-toolbar">
+        <a class="home-link" href="index.html"><span aria-hidden="true">←</span> Home</a>
+        <div class="reader-actions">
+          <a href="posts/vanilla-pod-js-consolidated.html">Permalink</a>
+          <a class="source-link" href="articles/vanilla-pod-js-consolidated.md" target="_blank" rel="noopener noreferrer">Source <span>.md</span></a>
+        </div>
+      </header>
+      <div class="reader-frame">
+        <iframe src="posts/vanilla-pod-js-consolidated-article.html" title="Read Week note: vanilla-pod-js, consolidated" loading="eager"></iframe>
+      </div>
+    </main>
+  </div>
 </body>
 </html>

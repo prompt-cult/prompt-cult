@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="lunet-corfu is a model-driven first walking skeleton in the lunet constellation — Corfu-style log service over the uVRR lineage.">
+    <title>Week note: lua-lunet/lunet-corfu — prompt-cult</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+<body class="article-page">
+  <main class="article-document">
+    <header class="article-meta">
+      <span>Field note 06</span>
+      <span>prompt-cult</span>
+    </header>
+    <article class="article-body">
+<h1>Week note: lua-lunet/lunet-corfu</h1>
+<p>lunet-corfu is a model-driven first walking skeleton in the lunet
+constellation — Corfu-style log service over the uVRR lineage.</p>
+<p>The week was making Linux builds honest. The CI job pins rust 1.96 (the
+lockfile resolved time 0.3.55 against it) and fetches a pinned Zig onto
+PATH before the workspace build, because both the lunet-sn and aof build
+scripts run zig for the engine archive. The linux x86_64 link now carries
+Zig's stack-probe routine — the system-cc link has no zig compiler_rt to
+provide it, and aarch64 does not probe. The link shims moved into a shared
+build-dependency crate (sn-link-shims) so lunet-sn's test artifacts link
+the archive exactly as the binary does. The lunet-advisory-lock pin was
+refreshed to the hardened v0.2.0 tag's actual commit: the stale lockfile
+carried the pre-hardening AOF submodule whose comptime AES assert pinned
+the wrong CPU set on x86_64.</p>
+    </article>
+    <footer class="article-footer">
+      <a href="../index.html" target="_top">← All field notes</a>
+      <a href="lua-lunet-lunet-corfu-week.html" target="_top">Permalink</a>
+      <a href="../articles/lua-lunet-lunet-corfu-week.md" target="_blank" rel="noopener noreferrer">Source Markdown</a>
+    </footer>
+  </main>
+</body>
+</html>

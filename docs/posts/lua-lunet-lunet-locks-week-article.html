@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="lunet-locks is an advisory locks server built on the Rust FFI uVRR core.">
+    <title>Week note: lua-lunet/lunet-locks — prompt-cult</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+<body class="article-page">
+  <main class="article-document">
+    <header class="article-meta">
+      <span>Field note 04</span>
+      <span>prompt-cult</span>
+    </header>
+    <article class="article-body">
+<h1>Week note: lua-lunet/lunet-locks</h1>
+<p>lunet-locks is an advisory locks server built on the Rust FFI uVRR core.</p>
+<p>The week was integration and CI: the PAXE datagram-encryption core came in
+at v0.2.0 and went out again as v0.3.0 (startup check, a sodium-dynamic
+flavour, a release pipeline). The docker simulation's CI lane needed the
+packages scope to pull its pinned AOF artifact from ghcr, and the macOS
+lane moved to the macos-14 image — Zig 0.14.1 cannot link the build runner
+against the macOS 26 SDK that macos-latest ships. The project tree now owns
+luasocket: Debian happens to pull lua-socket system-wide, brew does not, so
+the bootstrap's fallback cpath carries the project's own C rocks.</p>
+<p>In flight: the signal matrix and the live hard gate — every catchable exit
+is the clean stop.</p>
+    </article>
+    <footer class="article-footer">
+      <a href="../index.html" target="_top">← All field notes</a>
+      <a href="lua-lunet-lunet-locks-week.html" target="_top">Permalink</a>
+      <a href="../articles/lua-lunet-lunet-locks-week.md" target="_blank" rel="noopener noreferrer">Source Markdown</a>
+    </footer>
+  </main>
+</body>
+</html>
