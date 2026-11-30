@@ -1,12 +1,12 @@
 # Total-recall and the tools of prompt-cult
 
-[`total-recall`](https://github.com/prompt-cult/total-recall) ·
-[Documentation](https://prompt-cult.github.io/total-recall/) — the
+[`total-recall`](https://prompt-cult.github.io/total-recall/) — the
 organisation's memory tool: an MCP server that compacts agent sessions with
-Mercury 2.5 and mines their rollout logs with a full-text index. Compaction
-returns the state of a session — accomplished, current work, files, next
-steps, key decisions. Search runs over per-session shadow indexes; a session
-profile reports size, role counts, and events.
+Mercury 2.5 and mines their rollout logs with a full-text index. Repository:
+[`prompt-cult/total-recall`](https://github.com/prompt-cult/total-recall).
+Compaction returns the state of a session — accomplished, current work,
+files, next steps, key decisions. Search runs over per-session shadow
+indexes; a session profile reports size, role counts, and events.
 
 It earned its keep in the vanilla-pod-js run. Three mapper agents died on
 API errors after writing partial notes, and their findings never reached a

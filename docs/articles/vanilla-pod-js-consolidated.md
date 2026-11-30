@@ -1,6 +1,6 @@
 # Week note: vanilla-pod-js, consolidated
 
-vanilla-pod-js is the organisation's first published skill: framework-free
+[`vanilla-pod-js`](https://github.com/prompt-cult/prompt-cult/tree/2026.11.06/skills/vanilla-pod-js) is the organisation's first published skill: framework-free
 browser JavaScript with JTD schemas compiled ahead of time into
 dependency-free validators, frozen immutable data at the trust boundary,
 typed fetchers over NDJSON row streams that fail closed, and JSDoc checked

@@ -8,9 +8,13 @@ holds newest-version captures with provenance; scratch work lives in `.tmp/`
 
 ## Article links are mandatory and must be checked
 
-Every article must link to what it writes about — the project's repository,
-and its GitHub Pages documentation where one exists — in the opening
-paragraphs. An article without such links is USELESS.
+Every article must link to what it writes about in the opening paragraphs:
+the project's documentation site (GitHub Pages) first — that is the link for
+regular humans — and the repository second. Where no documentation site
+exists, the repository is the first link; for private repositories, link the
+public organisation page instead. An article without such links is USELESS.
+Do not append bare-URL tails like "Documentation: https://…"; the site link
+belongs on the project name itself.
 
 Before any commit containing article changes, check every link: run lychee
 (or equivalent) over the generated site and the live pages, and fix every
