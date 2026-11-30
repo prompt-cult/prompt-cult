@@ -413,6 +413,9 @@ details.
 - Tests prove behaviour, not generated implementation details.
 - Endpoint-implementation guidance lives elsewhere. This skill teaches
   browser-side consumption only.
+- User-related endpoint names follow GitHub conventions: `GET /user` and
+  `getUser` identify the user the bearer token belongs to; never `/me` or
+  `getMe`.
 
 ## Accessibility posture
 
