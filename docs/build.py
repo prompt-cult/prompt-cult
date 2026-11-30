@@ -11,9 +11,6 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
 
-from markdown.extensions import Extension
-from markdown.treeprocessors import Treeprocessor
-
 
 REQUIRED_MARKDOWN_VERSION = "3.10.2"
 MARKDOWN_EXTENSIONS = ["extra", "meta", "sane_lists"]
@@ -109,30 +106,6 @@ def escape(value):
     return html.escape(value, quote=True)
 
 
-class ExternalLinksTreeprocessor(Treeprocessor):
-    """Open external links in a new tab.
-
-    Article bodies are embedded in an iframe on the post shell page.
-    External sites such as GitHub refuse to render inside an iframe
-    (X-Frame-Options), so a plain click navigates the iframe and looks
-    dead. target="_blank" escapes the frame and works everywhere.
-    """
-
-    def run(self, root):
-        for anchor in root.iter("a"):
-            href = anchor.get("href", "")
-            if href.startswith(("http://", "https://")):
-                anchor.set("target", "_blank")
-                anchor.set("rel", "noopener noreferrer")
-
-
-class ExternalLinksExtension(Extension):
-    def extendMarkdown(self, md):
-        md.treeprocessors.register(
-            ExternalLinksTreeprocessor(md), "external_links", 15
-        )
-
-
 def render_markdown(source):
     try:
         import markdown
@@ -149,7 +122,7 @@ def render_markdown(source):
         )
 
     parser = markdown.Markdown(
-        extensions=[*MARKDOWN_EXTENSIONS, ExternalLinksExtension()],
+        extensions=MARKDOWN_EXTENSIONS,
         output_format="html",
     )
     body = parser.convert(source)
@@ -247,7 +220,7 @@ def page_head(title, description, stylesheet, canonical_path, og_type="website")
   </head>"""
 
 
-def render_shell(post, posts, is_home=False):
+def render_shell(post, posts, is_home=False, body=""):
     prefix = "" if is_home else "../"
     home_href = "index.html" if is_home else "../index.html"
     catalog_href = "catalog.html" if is_home else "../catalog.html"
@@ -255,7 +228,6 @@ def render_shell(post, posts, is_home=False):
     source_href = prefix + post.source
     print_href = prefix + "print.html"
     plain_href = prefix + "plain.txt"
-    iframe_source = post.article if is_home else Path(post.article).name
     document_title = SITE_TITLE if is_home else f"{post.title} — prompt-cult"
     canonical_path = "index.html" if is_home else post.permalink
     og_type = "website" if is_home else "article"
@@ -294,7 +266,9 @@ def render_shell(post, posts, is_home=False):
         </div>
       </header>
       <div class="reader-frame">
-        <iframe src="{iframe_source}" title="Read {escape(post.title)}" loading="eager"></iframe>
+        <article class="article-body">
+{body}
+        </article>
       </div>
     </main>
   </div>
@@ -553,7 +527,7 @@ def build(docs_dir):
     rendered = [read_post(source, docs_dir) for source in sources]
     posts = [post for post, body in rendered]
     outputs = {
-        Path("index.html"): render_shell(posts[0], posts, is_home=True),
+        Path("index.html"): render_shell(posts[0], posts, is_home=True, body=rendered[0][1]),
         Path("catalog.html"): render_catalog(),
         Path("print.html"): render_print(posts, rendered),
         Path("plain.txt"): render_plain_text(posts, docs_dir),
@@ -563,7 +537,7 @@ def build(docs_dir):
         Path("posts/manifest.json"): render_manifest(posts),
     }
     for index, (post, body) in enumerate(rendered, start=1):
-        outputs[Path(post.permalink)] = render_shell(post, posts)
+        outputs[Path(post.permalink)] = render_shell(post, posts, body=body)
         outputs[Path(post.article)] = render_article(post, index, body)
 
     posts_dir = docs_dir / "posts"

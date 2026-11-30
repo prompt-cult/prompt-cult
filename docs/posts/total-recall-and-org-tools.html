@@ -145,7 +145,36 @@
         </div>
       </header>
       <div class="reader-frame">
-        <iframe src="total-recall-and-org-tools-article.html" title="Read Total-recall and the tools of prompt-cult" loading="eager"></iframe>
+        <article class="article-body">
+<h1>Total-recall and the tools of prompt-cult</h1>
+<p><a href="https://github.com/prompt-cult/total-recall"><code>total-recall</code></a> ·
+<a href="https://prompt-cult.github.io/total-recall/">Documentation</a> — the
+organisation's memory tool: an MCP server that compacts agent sessions with
+Mercury 2.5 and mines their rollout logs with a full-text index. Compaction
+returns the state of a session — accomplished, current work, files, next
+steps, key decisions. Search runs over per-session shadow indexes; a session
+profile reports size, role counts, and events.</p>
+<p>It earned its keep in the vanilla-pod-js run. Three mapper agents died on
+API errors after writing partial notes, and their findings never reached a
+report. The audit agent used total-recall to find the dead rollouts, read
+their reasoning, and recover a real one: a divergence between two copies of
+a codegen spec that one agent had spotted mid-reasoning and never written
+down. The audit then double-checked it against the files by direct diff and
+confirmed it. Errors of commission caught; nothing papered over.</p>
+<p>Other tools in the org:</p>
+<ul>
+<li><a href="https://github.com/prompt-cult/json-type-definition-RFC-8927">json-type-definition-RFC-8927</a>
+  — jtd-codegen, the ahead-of-time JTD validator generator for JavaScript,
+  Lua, Python, Rust, and WASM; the tool the vanilla-pod-js skill builds on.</li>
+<li><a href="https://github.com/prompt-cult/git-veil">git-veil</a> — encryption of your
+  secrets within your git repo.</li>
+<li><a href="https://github.com/prompt-cult/ssh-tunnel-manager">ssh-tunnel-manager</a> —
+  a macOS menu bar app for managing SSH port forwards.</li>
+<li>Forks kept for work: codex, opencode, mistral-vibe.</li>
+</ul>
+<p>One repo per tool, plain and findable. The skills live here; the tools
+live beside them.</p>
+        </article>
       </div>
     </main>
   </div>

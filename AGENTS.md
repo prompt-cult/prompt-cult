@@ -19,9 +19,9 @@ broken href. A broken link is a defect, not an accident.
 Never link private repositories from public pages — link the public org page
 instead.
 
-External links must open in a new tab so they escape the reader iframe
-(`target="_blank"`); the generator (`docs/build.py`) does this automatically,
-and it must not be removed.
+Article pages must render the body inline — no iframes, ever. A link inside
+an iframe can be blocked by frame-killing headers or popup blockers; an
+inline article makes every link a plain top-level navigation that cannot fail.
 
 ## Delegation
 

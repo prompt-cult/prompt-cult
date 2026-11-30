@@ -145,7 +145,130 @@
         </div>
       </header>
       <div class="reader-frame">
-        <iframe src="total-recall-article.html" title="Read total-recall gives your agents long-term memory they can query" loading="eager"></iframe>
+        <article class="article-body">
+<h1><code>total-recall</code> gives your agents long-term memory they can query</h1>
+<p>Agent sessions are valuable long after the live context window fills. They
+contain the user's exact instructions, design discussions, tool calls, failed
+approaches, and decisions that never made it into a final report. The problem
+is that much of that history is buried in harness-specific files.</p>
+<p><strong><a href="https://github.com/prompt-cult/total-recall"><code>total-recall</code></a> turns those
+local rollout stores into queryable long-term memory.</strong> It is both a CLI and
+an MCP server, with a bundled skill that teaches an agent how to list
+sessions, inspect a rollout, extract exact records, build search indexes, and
+optionally summarise older work. Repository:
+<a href="https://github.com/prompt-cult/total-recall"><code>prompt-cult/total-recall</code></a> ·
+Documentation:
+<a href="https://prompt-cult.github.io/total-recall/">https://prompt-cult.github.io/total-recall/</a></p>
+<p>It currently supports <strong>OpenCode, Mistral Vibe, Codex, and Pi</strong>. OpenCode and
+Vibe are currently the most heavily tested by the OP; please volunteer to help
+expand the testing and to contribute code!</p>
+<p>The result is a simple division of labour: the context window is for working;
+the session store is for remembering.</p>
+<h2>Pass by reference, not by prompt dump</h2>
+<p>The design follows the
+<a href="https://arxiv.org/abs/2607.20709">NOOA paper</a>: pass historical rollouts by
+reference instead of serialising the whole program state into a prompt.</p>
+<p>An agent gets a bounded preview of past events and can follow references to
+larger records when needed. That makes history useful without forcing every
+old tool result, reasoning trace, and file payload into the current request.
+Search can locate the moment something happened; extraction can then recover
+the exact source record.</p>
+<p>This is the difference between an agent that says “I think we discussed this”
+and one that can show the relevant user message, tool call, or compaction
+boundary.</p>
+<h2>Local-first, read-only mining</h2>
+<p>Every supported harness already writes session history to disk. total-recall
+reads those existing stores rather than requiring a separate upload or a new
+logging pipeline.</p>
+<p>The source stores are opened read-only. Derived data goes into disposable
+shadow folders beside the store, never inside it:</p>
+<ul>
+<li>one full-text index per session;</li>
+<li>a profile cache per session;</li>
+<li>an inspectable summary cache with block coverage and text parts.</li>
+</ul>
+<p>Those shadow folders can be deleted and rebuilt. They are caches, not the
+system of record.</p>
+<h2>Find the moment, then extract the evidence</h2>
+<p>The skill's strength is the combination of ranked discovery and exact
+recovery.</p>
+<p><code>index_sessions</code> builds or refreshes per-session
+<a href="https://github.com/quickwit-oss/tantivy">tantivy</a> indexes. Available message
+content and thinking are indexed, with session id, role, timestamp, and sequence
+number stored for display. Search merges the strongest hits across the selected
+sessions and marks matches that came from thinking rather than visible text.</p>
+<p>For a verbatim question, however, search is only the locator. <code>extract_by_type</code>
+returns the underlying records. It can select user messages, assistant text,
+tool activity, thinking, todo history, compaction points, and question/answer
+pairs. <code>extract_user_messages</code> focuses on what the user actually said, and
+<code>extract_messages</code> provides the normalised message stream over MCP.</p>
+<p>That separation matters. A search fragment helps an agent find a promising
+session; extraction lets it check the claim against the source.</p>
+<p>A minimal CLI workflow looks like this:</p>
+<pre><code class="language-bash">total-recall --harness &lt;name&gt; list
+total-recall --harness &lt;name&gt; index --hours 24
+total-recall --harness &lt;name&gt; do-android-dream-of-electric-sheep \
+  --query &quot;why did we change the interface&quot; --hours 48
+</code></pre>
+<p>The MCP surface exposes the same operations to an agent through JSON-RPC 2.0
+over stdio. Start the server with:</p>
+<pre><code class="language-bash">total-recall mcp --harness &lt;name&gt;
+</code></pre>
+<p>The generated MCP schemas and <code>total-recall --help</code> are the parameter
+authorities for each installed version.</p>
+<h2>Bounded output without silent loss</h2>
+<p>History can be enormous. total-recall therefore treats response size as a
+first-class contract rather than an afterthought.</p>
+<p>MCP extraction defaults to 100 records, with a maximum of 1,000, and an 8 MiB
+response budget. Metadata reports the total, offset, limits, and any clamped
+record indices. When a record array exceeds its byte budget, the response keeps
+a valid, never-torn prefix and appends an EOF marker naming a private JSONL
+overflow file. That file contains every selected record after any explicit
+per-record clamp and is pruned after 24 hours.</p>
+<p>There are two distinct controls:</p>
+<ul>
+<li><strong>Byte-budget overflow</strong> moves every selected record into the overflow file;
+  it does not itself clamp their content.</li>
+<li><strong><code>max_record_bytes</code></strong> explicitly limits individual records. A positive value
+  can truncate content. Setting it to <code>0</code> disables per-record clamping and is
+  the exact-fidelity choice for native tool inputs and results.</li>
+</ul>
+<p>CLI extraction is unbounded unless <code>--limit</code> or <code>--max-bytes</code> is supplied;
+<code>--max-record-bytes</code> independently clamps each record. These are deliberate
+differences between an agent-facing MCP response and a script's stdout stream.</p>
+<p>The practical rule is simple: use bounded responses for routine exploration,
+follow the overflow report when you need the full selection, and disable
+per-record clamping when exact reproduction matters.</p>
+<h2>Optional summaries, not a mandatory model dependency</h2>
+<p>The core mining path needs <strong>no API key and no LLM call</strong>. Listing, profiling,
+extraction, indexing, search, and summary-cache inspection all work in a build
+compiled without language-model provider features.</p>
+<p>When configured, optional summaries use fast models such as Inception
+Mercury 3 or Mistral Small to give a quick overview of prior work without
+putting a long model wait on the critical path. Pull requests for another
+model are welcome as long as the contributor tests it against future
+releases.</p>
+<h2>A skill for the work between sessions</h2>
+<p>total-recall is at its best when an agent needs to recover context rather than
+merely produce more text:</p>
+<ul>
+<li>find the session where a design decision was made;</li>
+<li>recover a user's exact wording;</li>
+<li>inspect tool input and output without guessing from a summary;</li>
+<li>search reasoning that never became a visible assistant message;</li>
+<li>reconstruct todo or compaction history;</li>
+<li>continue work with a clear account of what is already cached and what remains.</li>
+</ul>
+<p>It does not replace the harness's live context, and it does not make every
+historical fact correct. It makes the historical record reachable, inspectable,
+and bounded enough to use.</p>
+<p>That is a powerful foundation for durable agent memory: your rollout files stay
+on your machine, your source stores stay read-only, and the skill gives your
+agent a disciplined way to search them when the context window is no longer
+enough.</p>
+<p>See the <a href="https://prompt-cult.github.io/total-recall/">public documentation</a> for
+installation, MCP registration, configuration, and the full tool reference.</p>
+        </article>
       </div>
     </main>
   </div>

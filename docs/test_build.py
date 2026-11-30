@@ -193,11 +193,7 @@ print("code-marker")
         ):
             self.assertIn(marker, text)
         self.assertIn("<strong>bold text</strong>", article)
-        self.assertIn(
-            '<a href="https://example.com/reference" '
-            'rel="noopener noreferrer" target="_blank">',
-            article,
-        )
+        self.assertIn('<a href="https://example.com/reference">', article)
         self.assertIn("<table>", article)
 
     def test_frontmatter_is_metadata_not_visible_body(self):
@@ -232,9 +228,8 @@ Visible article body.
         self.write_article("beta.md", "# Beta\n\nSecond article.\n")
         self.build.build(self.docs_dir)
         home = self.read_generated("index.html")
-        parser = DocumentParser()
-        parser.feed(home)
-        self.assertEqual("posts/alpha-article.html", parser.iframes[0]["src"])
+        self.assertIn('<article class="article-body">', home)
+        self.assertNotIn("<iframe", home.lower())
         self.assertEqual(1, home.count('aria-current="page"'))
 
         for slug in ("alpha", "beta"):
@@ -242,7 +237,8 @@ Visible article body.
             self.assertIn('href="../index.html"', shell)
             self.assertIn(f'href="{slug}.html"', shell)
             self.assertIn(f'href="../articles/{slug}.md"', shell)
-            self.assertIn(f'src="{slug}-article.html"', shell)
+            self.assertIn('<article class="article-body">', shell)
+            self.assertNotIn("<iframe", shell.lower())
             self.assertEqual(1, shell.count('aria-current="page"'))
 
     def test_editorial_order_is_stable_and_new_posts_are_sorted(self):
