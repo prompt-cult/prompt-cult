@@ -43,6 +43,8 @@ filename order. The generator replaces the generated `*.html` files and
 `manifest.json` in `docs/posts/`, so handwritten files do not belong there.
 `print.html` and `plain.txt` are generated from the same article sources as the
 reader pages, so the single-fetch forms cannot drift from the site.
+`docs/.nojekyll` disables Jekyll processing, so Markdown sources with YAML
+front matter are published unchanged at their source URLs.
 
 ## Tests
 
@@ -55,3 +57,12 @@ output, complete article coverage, Markdown rendering, navigation links,
 responsive styling hooks, stale-output cleanup, canonical/Open Graph metadata,
 sitemap/llms/robots correctness, whole-site print/plain-text coverage, and the
 absence of external runtime assets.
+
+## Continuous checks
+
+`.github/workflows/docs.yml` runs on documentation changes and manual dispatch.
+It installs the pinned build dependency, regenerates the site, fails when the
+generated files differ from the committed output, runs the unit suite, and
+checks every generated HTML/Markdown file plus `README.md` with lychee. GitHub
+Pages continues to publish `docs/` from `main`; the workflow is a quality gate,
+not a second deployment path.

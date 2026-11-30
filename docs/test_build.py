@@ -380,6 +380,9 @@ Visible article body.
         self.assertIn("Allow: /", robots)
         self.assertIn(f"Sitemap: {self.build.SITE_URL}sitemap.xml", robots)
 
+    def test_pages_jekyll_processing_is_disabled(self):
+        self.assertTrue((DOCS_DIR / ".nojekyll").is_file())
+
     def test_stale_generated_pages_are_removed(self):
         self.write_article("alpha.md", "# Alpha\n\nFirst article.\n")
         posts_dir = self.docs_dir / "posts"

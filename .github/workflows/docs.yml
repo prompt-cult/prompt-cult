@@ -1,0 +1,60 @@
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'README.md'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'README.md'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: docs/requirements-build.txt
+
+      - name: Install build dependency
+        run: python3 -m pip install -r docs/requirements-build.txt
+
+      - name: Regenerate site
+        run: python3 docs/build.py
+
+      - name: Verify generated output is committed
+        run: git diff --exit-code -- docs
+
+      - name: Run docs tests
+        run: python3 -m unittest discover -s docs -p 'test_*.py' -v
+
+      - name: Prepare link-check inputs
+        run: |
+          mkdir -p .tmp
+          find docs -type f \( -name '*.html' -o -name '*.md' \) -print | sort > .tmp/lychee-inputs.txt
+          printf '%s\n' README.md >> .tmp/lychee-inputs.txt
+
+      - name: Check links
+        uses: lycheeverse/lychee-action@7da8ec1fc4e01b5a12062ac6c589c10a4ce70d67 # v2.0.0
+        with:
+          args: --no-progress --include-fragments --timeout 15 --max-retries 1 --files-from .tmp/lychee-inputs.txt
+          fail: true
+          format: markdown
+          jobSummary: true
+          lycheeVersion: v0.24.2
