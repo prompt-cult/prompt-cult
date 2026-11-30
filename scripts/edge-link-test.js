@@ -91,7 +91,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
         .targets()
         .find((t) => t.type() === "page" && t.url() === opened);
       if (popup) {
-        await popup.close().catch(() => {});
+        const popupPage = await popup.page().catch(() => null);
+        if (popupPage) await popupPage.close().catch(() => {});
         await sleep(300);
       }
     }
