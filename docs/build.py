@@ -11,6 +11,9 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
 
+from markdown.extensions import Extension
+from markdown.treeprocessors import Treeprocessor
+
 
 REQUIRED_MARKDOWN_VERSION = "3.10.2"
 MARKDOWN_EXTENSIONS = ["extra", "meta", "sane_lists"]
@@ -106,6 +109,29 @@ def escape(value):
     return html.escape(value, quote=True)
 
 
+class ExternalLinksTreeprocessor(Treeprocessor):
+    """Open external links in a new tab (target="_blank").
+
+    Every external link in an article body gets target="_blank" so it
+    opens in a new tab. The article is rendered inline (no iframe), so
+    this is a normal, unobstructed navigation.
+    """
+
+    def run(self, root):
+        for anchor in root.iter("a"):
+            href = anchor.get("href", "")
+            if href.startswith(("http://", "https://")):
+                anchor.set("target", "_blank")
+                anchor.set("rel", "noopener noreferrer")
+
+
+class ExternalLinksExtension(Extension):
+    def extendMarkdown(self, md):
+        md.treeprocessors.register(
+            ExternalLinksTreeprocessor(md), "external_links", 15
+        )
+
+
 def render_markdown(source):
     try:
         import markdown
@@ -122,7 +148,7 @@ def render_markdown(source):
         )
 
     parser = markdown.Markdown(
-        extensions=MARKDOWN_EXTENSIONS,
+        extensions=[*MARKDOWN_EXTENSIONS, ExternalLinksExtension()],
         output_format="html",
     )
     body = parser.convert(source)
