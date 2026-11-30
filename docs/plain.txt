@@ -106,7 +106,7 @@ Source: https://prompt-cult.github.io/prompt-cult/articles/lua-lunet-lunet-locks
 
 # Week note: lua-lunet/lunet-locks
 
-[`lunet-locks`](https://github.com/lua-lunet/lunet-locks) is an advisory locks
+[`lunet-locks`](https://github.com/lua-lunet) is an advisory locks
 server built on the Rust FFI uVRR core.
 
 The week was integration and CI: the PAXE datagram-encryption core came in
@@ -142,7 +142,7 @@ Source: https://prompt-cult.github.io/prompt-cult/articles/lua-lunet-lunet-corfu
 
 # Week note: lua-lunet/lunet-corfu
 
-[`lunet-corfu`](https://github.com/lua-lunet/lunet-corfu) is a model-driven
+[`lunet-corfu`](https://github.com/lua-lunet) is a model-driven
 first walking skeleton in the lunet
 constellation — Corfu-style log service over the uVRR lineage.
 

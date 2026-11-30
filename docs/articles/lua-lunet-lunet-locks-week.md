@@ -1,6 +1,6 @@
 # Week note: lua-lunet/lunet-locks
 
-[`lunet-locks`](https://github.com/lua-lunet/lunet-locks) is an advisory locks
+[`lunet-locks`](https://github.com/lua-lunet) is an advisory locks
 server built on the Rust FFI uVRR core.
 
 The week was integration and CI: the PAXE datagram-encryption core came in

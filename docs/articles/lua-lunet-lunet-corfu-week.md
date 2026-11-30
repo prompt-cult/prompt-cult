@@ -1,6 +1,6 @@
 # Week note: lua-lunet/lunet-corfu
 
-[`lunet-corfu`](https://github.com/lua-lunet/lunet-corfu) is a model-driven
+[`lunet-corfu`](https://github.com/lua-lunet) is a model-driven
 first walking skeleton in the lunet
 constellation — Corfu-style log service over the uVRR lineage.
 
