@@ -6,6 +6,23 @@ Skills and durable source trees for the prompt-cult organisation. `sources/`
 holds newest-version captures with provenance; scratch work lives in `.tmp/`
 (gitignored, disposable).
 
+## Article links are mandatory and must be checked
+
+Every article must link to what it writes about — the project's repository,
+and its GitHub Pages documentation where one exists — in the opening
+paragraphs. An article without such links is USELESS.
+
+Before any commit containing article changes, check every link: run lychee
+(or equivalent) over the generated site and the live pages, and fix every
+broken href. A broken link is a defect, not an accident.
+
+Never link private repositories from public pages — link the public org page
+instead.
+
+External links must open in a new tab so they escape the reader iframe
+(`target="_blank"`); the generator (`docs/build.py`) does this automatically,
+and it must not be removed.
+
 ## Delegation
 
 Major work items are delegated to subagents, whichever agent tool the work
