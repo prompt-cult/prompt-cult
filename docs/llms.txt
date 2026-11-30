@@ -23,4 +23,4 @@ The whole site in one fetch:
 - [Week note: lua-lunet/tbio-core](https://prompt-cult.github.io/prompt-cult/posts/lua-lunet-tbio-core-week.html) — [Markdown source](https://prompt-cult.github.io/prompt-cult/articles/lua-lunet-tbio-core-week.md)
 - [mistral-vibe-ticketing](https://prompt-cult.github.io/prompt-cult/posts/mistral-vibe-ticketing.html) — [Markdown source](https://prompt-cult.github.io/prompt-cult/articles/mistral-vibe-ticketing.md)
 - [pi-ticketing](https://prompt-cult.github.io/prompt-cult/posts/pi-ticketing.html) — [Markdown source](https://prompt-cult.github.io/prompt-cult/articles/pi-ticketing.md)
-- [Give your agents a memory they can actually query](https://prompt-cult.github.io/prompt-cult/posts/total-recall-skill.html) — [Markdown source](https://prompt-cult.github.io/prompt-cult/articles/total-recall-skill.md)
+- [total-recall gives your agents long-term memory they can query](https://prompt-cult.github.io/prompt-cult/posts/total-recall.html) — [Markdown source](https://prompt-cult.github.io/prompt-cult/articles/total-recall.md)

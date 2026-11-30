@@ -1,11 +1,11 @@
 ---
-title: "total-recall: searchable memory for agent sessions"
+title: "`total-recall` gives your agents long-term memory they can query"
 description: "A local-first skill for finding, extracting, and indexing agent session history, with optional fast-model summaries."
 date: 2026-11-30
-slug: total-recall-skill
+slug: total-recall
 ---
 
-# Give your agents a memory they can actually query
+# `total-recall` gives your agents long-term memory they can query
 
 Agent sessions are valuable long after the live context window fills. They
 contain the user's exact instructions, design discussions, tool calls, failed

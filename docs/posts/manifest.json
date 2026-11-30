@@ -77,12 +77,12 @@
       "article": "posts/pi-ticketing-article.html"
     },
     {
-      "slug": "total-recall-skill",
-      "title": "Give your agents a memory they can actually query",
+      "slug": "total-recall",
+      "title": "total-recall gives your agents long-term memory they can query",
       "excerpt": "Agent sessions are valuable long after the live context window fills. They contain the user's exact instructions, design discussions, tool calls, failed approaches, and decisions that never made it into a final report. The problem is that much of that history is buried in harness-specific files.",
-      "source": "articles/total-recall-skill.md",
-      "permalink": "posts/total-recall-skill.html",
-      "article": "posts/total-recall-skill-article.html",
+      "source": "articles/total-recall.md",
+      "permalink": "posts/total-recall.html",
+      "article": "posts/total-recall-article.html",
       "date": "2026-11-30",
       "description": "A local-first skill for finding, extracting, and indexing agent session history, with optional fast-model summaries."
     }
