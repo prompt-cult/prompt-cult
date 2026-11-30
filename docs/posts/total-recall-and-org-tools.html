@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="total-recall is the organisation&#x27;s memory tool: an MCP server that compacts agent sessions with Mercury 2.5 and mines their rollout logs with a full-text index. Compaction returns the state of a session — accomplished, current work, files, next steps, key decisions. Search runs over per-session shadow indexes; a session profile reports size, role counts, and events.">
+    <title>Total-recall and the tools of prompt-cult — prompt-cult</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+<body>
+  <a class="skip-link" href="#reader">Skip to article</a>
+  <div class="site-shell">
+    <aside class="sidebar">
+      <a class="brand" href="../index.html" aria-label="prompt-cult field notes home">
+        <span class="brand-mark" aria-hidden="true">p/</span>
+        <span class="brand-name"><strong>prompt-cult</strong><span>field notes</span></span>
+      </a>
+      <p class="sidebar-intro">Skills, documentation, sessions, and the work behind them.</p>
+      <div class="section-label"><span>Dispatches</span><span>11</span></div>
+      <nav class="post-navigation" aria-label="Articles">
+        <ol class="post-list">
+          <li>
+            <a class="post-link" href="vanilla-pod-js-consolidated.html">
+              <span class="post-number">01</span>
+              <span class="post-copy">
+                <span class="post-title">Week note: vanilla-pod-js, consolidated</span>
+                <span class="post-excerpt">vanilla-pod-js is the organisation&#x27;s first published skill: framework-free browser JavaScript with JTD schemas compiled ahead of time into dependency-free validators, frozen immutable data at the trust boundary, typed fetchers over NDJSON row streams that fail closed, and JSDoc checked by tsc without transpiling. Skill: SKILL.md; fixture: fixture/.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link is-current" href="total-recall-and-org-tools.html" aria-current="page">
+              <span class="post-number">02</span>
+              <span class="post-copy">
+                <span class="post-title">Total-recall and the tools of prompt-cult</span>
+                <span class="post-excerpt">total-recall is the organisation&#x27;s memory tool: an MCP server that compacts agent sessions with Mercury 2.5 and mines their rollout logs with a full-text index. Compaction returns the state of a session — accomplished, current work, files, next steps, key decisions. Search runs over per-session shadow indexes; a session profile reports size, role counts, and events.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="lua-lunet-uvrr-core-week.html">
+              <span class="post-number">03</span>
+              <span class="post-copy">
+                <span class="post-title">Week note: lua-lunet/uvrr-core</span>
+                <span class="post-excerpt">uVRR — Unbounded Viewstamped Replication Revisited — as an embeddable, FFI-friendly, sans-I/O replication core.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="lua-lunet-lunet-locks-week.html">
+              <span class="post-number">04</span>
+              <span class="post-copy">
+                <span class="post-title">Week note: lua-lunet/lunet-locks</span>
+                <span class="post-excerpt">lunet-locks is an advisory locks server built on the Rust FFI uVRR core.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="lua-lunet-paxe-core-week.html">
+              <span class="post-number">05</span>
+              <span class="post-copy">
+                <span class="post-title">Week note: lua-lunet/paxe-core</span>
+                <span class="post-excerpt">paxe-core is the PAXE datagram-encryption core that lunet-locks consumes.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="lua-lunet-lunet-corfu-week.html">
+              <span class="post-number">06</span>
+              <span class="post-copy">
+                <span class="post-title">Week note: lua-lunet/lunet-corfu</span>
+                <span class="post-excerpt">lunet-corfu is a model-driven first walking skeleton in the lunet constellation — Corfu-style log service over the uVRR lineage.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="lua-lunet-tbio-core-week.html">
+              <span class="post-number">07</span>
+              <span class="post-copy">
+                <span class="post-title">Week note: lua-lunet/tbio-core</span>
+                <span class="post-excerpt">tbio-core is the TigerBeetle IO subsystem, studied and rebuilt for the lunet constellation.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="mistral-vibe-ticketing.html">
+              <span class="post-number">08</span>
+              <span class="post-copy">
+                <span class="post-title">mistral-vibe-ticketing</span>
+                <span class="post-excerpt">mistral-vibe-ticketing is a port of opencode-ticketing (v2.2.1) to a Mistral Vibe plugin. It provides a Jira-like experience for opencode agents using a single SQLite database.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="opencode-ticketing.html">
+              <span class="post-number">09</span>
+              <span class="post-copy">
+                <span class="post-title">opencode-ticketing</span>
+                <span class="post-excerpt">Jira for your opencode agents. One SQLite file. Every session, every repo.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="pi-ticketing.html">
+              <span class="post-number">10</span>
+              <span class="post-copy">
+                <span class="post-title">pi-ticketing</span>
+                <span class="post-excerpt">Tickets, todos, and delegation for pi. One SQLite file. Every session, every repo.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="post-link" href="total-recall-skill.html">
+              <span class="post-number">11</span>
+              <span class="post-copy">
+                <span class="post-title">Give your agents a memory they can actually query</span>
+                <span class="post-excerpt">Agent sessions are valuable long after the live context window fills. They contain the user&#x27;s exact instructions, design discussions, tool calls, failed approaches, and decisions that never made it into a final report. The problem is that much of that history is buried in harness-specific files.</span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ol>
+      </nav>
+      <footer class="sidebar-footer">
+        <a href="../catalog.html">Skills &amp; tools</a>
+        <a href="https://github.com/prompt-cult/prompt-cult" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </footer>
+    </aside>
+    <main class="reader" id="reader">
+      <header class="reader-toolbar">
+        <a class="home-link" href="../index.html"><span aria-hidden="true">←</span> Home</a>
+        <div class="reader-actions">
+          <a href="total-recall-and-org-tools.html">Permalink</a>
+          <a class="source-link" href="../articles/total-recall-and-org-tools.md" target="_blank" rel="noopener noreferrer">Source <span>.md</span></a>
+        </div>
+      </header>
+      <div class="reader-frame">
+        <iframe src="total-recall-and-org-tools-article.html" title="Read Total-recall and the tools of prompt-cult" loading="eager"></iframe>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

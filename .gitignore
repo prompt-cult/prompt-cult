@@ -1,3 +1,5 @@
 .tmp
 .pi/
 wasminet/
+__pycache__/
+*.pyc

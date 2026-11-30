@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="total-recall is the organisation&#x27;s memory tool: an MCP server that compacts agent sessions with Mercury 2.5 and mines their rollout logs with a full-text index. Compaction returns the state of a session — accomplished, current work, files, next steps, key decisions. Search runs over per-session shadow indexes; a session profile reports size, role counts, and events.">
+    <title>Total-recall and the tools of prompt-cult — prompt-cult</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+<body class="article-page">
+  <main class="article-document">
+    <header class="article-meta">
+      <span>Field note 02</span>
+      <span>prompt-cult</span>
+    </header>
+    <article class="article-body">
+<h1>Total-recall and the tools of prompt-cult</h1>
+<p>total-recall is the organisation's memory tool: an MCP server that compacts
+agent sessions with Mercury 2.5 and mines their rollout logs with a
+full-text index. Compaction returns the state of a session — accomplished,
+current work, files, next steps, key decisions. Search runs over per-session
+shadow indexes; a session profile reports size, role counts, and events.</p>
+<p>It earned its keep in the vanilla-pod-js run. Three mapper agents died on
+API errors after writing partial notes, and their findings never reached a
+report. The audit agent used total-recall to find the dead rollouts, read
+their reasoning, and recover a real one: a divergence between two copies of
+a codegen spec that one agent had spotted mid-reasoning and never written
+down. The audit then double-checked it against the files by direct diff and
+confirmed it. Errors of commission caught; nothing papered over.</p>
+<p>Other tools in the org:</p>
+<ul>
+<li><a href="https://github.com/prompt-cult/json-type-definition-RFC-8927">json-type-definition-RFC-8927</a>
+  — jtd-codegen, the ahead-of-time JTD validator generator for JavaScript,
+  Lua, Python, Rust, and WASM; the tool the vanilla-pod-js skill builds on.</li>
+<li><a href="https://github.com/prompt-cult/opencode-subagent-delegation">opencode-subagent-delegation</a>
+  — the delegation process this whole pipeline ran on: one spec per item,
+  one agent per spec, agents stage and never commit, the orchestrator
+  reviews and commits. Tool-agnostic by design.</li>
+<li><a href="https://github.com/prompt-cult/vps-grapevine">vps-grapevine</a> — a
+  long-running remote agent for managing EU-based VPS hosts.</li>
+<li><a href="https://github.com/prompt-cult/git-veil">git-veil</a> — encryption of your
+  secrets within your git repo.</li>
+<li><a href="https://github.com/prompt-cult/ssh-tunnel-manager">ssh-tunnel-manager</a> —
+  a macOS menu bar app for managing SSH port forwards.</li>
+<li>Forks kept for work: codex, opencode, mistral-vibe.</li>
+</ul>
+<p>One repo per tool, plain and findable. The skills live here; the tools
+live beside them.</p>
+    </article>
+    <footer class="article-footer">
+      <a href="../index.html" target="_top">← All field notes</a>
+      <a href="total-recall-and-org-tools.html" target="_top">Permalink</a>
+      <a href="../articles/total-recall-and-org-tools.md" target="_blank" rel="noopener noreferrer">Source Markdown</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="uVRR — Unbounded Viewstamped Replication Revisited — as an embeddable, FFI-friendly, sans-I/O replication core.">
+    <title>Week note: lua-lunet/uvrr-core — prompt-cult</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+<body class="article-page">
+  <main class="article-document">
+    <header class="article-meta">
+      <span>Field note 03</span>
+      <span>prompt-cult</span>
+    </header>
+    <article class="article-body">
+<h1>Week note: lua-lunet/uvrr-core</h1>
+<p>uVRR — Unbounded Viewstamped Replication Revisited — as an embeddable,
+FFI-friendly, sans-I/O replication core.</p>
+<p>The week's work was the failover story, told as a rung ladder: a narrated,
+bookmarkable walk through a view change. Rung seven ran the quorum race —
+the primary's own ack lands first, the far backup's arrives mid-flight and
+still counts, and the client's response fires at quorum. Rung eight was the
+whole view change in one walk: heartbeats freeze, suspicion accrues,
+start-view-change broadcasts, the new primary is elected on the identical
+log, and service resumes. Rung nine was withdrawn — the ladder is now eight
+bookmarks over 234 seconds, and reconfiguration returns in its own piece
+another time.</p>
+<p>Under the demo: human-facing names for the Status and wire Tag types
+(encodings untouched), and the reincarnation rule pinned — an announcement
+must be attributed to the new identity.</p>
+<p>The video derivative draws the same beats as the simulation; when a rung
+dies, its voice comes off the tail.</p>
+    </article>
+    <footer class="article-footer">
+      <a href="../index.html" target="_top">← All field notes</a>
+      <a href="lua-lunet-uvrr-core-week.html" target="_top">Permalink</a>
+      <a href="../articles/lua-lunet-uvrr-core-week.md" target="_blank" rel="noopener noreferrer">Source Markdown</a>
+    </footer>
+  </main>
+</body>
+</html>

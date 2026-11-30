@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="Tickets, todos, and delegation for pi. One SQLite file. Every session, every repo.">
+    <title>pi-ticketing — prompt-cult</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+<body class="article-page">
+  <main class="article-document">
+    <header class="article-meta">
+      <span>Field note 10</span>
+      <span>prompt-cult</span>
+    </header>
+    <article class="article-body">
+<h1>pi-ticketing</h1>
+<p><strong>Tickets, todos, and delegation for pi. One SQLite file. Every session, every repo.</strong></p>
+<p><code>pi-ticketing</code> is the pi-native port of the same ticketing contract that powers
+<a href="https://github.com/prompt-cult/opencode-ticketing">opencode-ticketing</a> and
+<a href="https://github.com/prompt-cult/mistral-vibe-ticketing">mistral-vibe-ticketing</a>.
+It provides a Jira-like experience for pi agents: immutable records with
+append-only comment streams, a hot todo list that mirrors status onto tickets,
+and subagent delegation with injected ticket namespaces.</p>
+<h2>Core Workflow</h2>
+<ol>
+<li><strong>Create a ticket</strong> — <code>ticket_add todo="one-line summary" md_content=&lt;spec&gt;</code>
+   returns the permanent global number <strong>N</strong>. The body is written once, here —
+   never after. Your session is stamped as the owner; you never pass a session
+   id to add.</li>
+<li><strong>Todo</strong> — append item <strong><code>N: &lt;descriptive name&gt;</code></strong> at the end of the list.
+   Closing the item closes ticket N automatically (fail-open).</li>
+<li><strong>Work</strong> — everything after creation is a comment:
+   <code>ticket_comment id=N content="..."</code> — a short go/no-go note (≤1000 chars).</li>
+<li><strong>Status</strong> — <code>ticket_status id=N rollout_id=&lt;owner&gt; status=...</code> is the only
+   mutation. To supersede, set the status and name the replacement ticket in
+   a comment.</li>
+<li><strong>Delegate</strong> — <code>delegate { id: N, task: "..." }</code> hands the ticket to a spawned
+   pi subagent with an isolated context. The delegatee's first calls are
+   <code>ticket_get id=N</code> and <code>ticket_rules</code> — obey every rule it returns.</li>
+</ol>
+<h2>Key Features</h2>
+<ul>
+<li><strong>Persistent State</strong> — one SQLite file (<code>~/.pi/agent/ticketing/ticket.db</code>,
+  WAL mode, <code>node:sqlite</code>) shared by all sessions on all projects and
+  worktrees; the autoincrement id is the only global ticket number.</li>
+<li><strong>Strict Contract</strong> — one tool per action; TypeBox schemas enforce each
+  tool's legal parameters at the harness layer; every failure returns
+  <code>{code, message, corrected_call}</code> (re-emit verbatim → success).</li>
+<li><strong>Hot Ordering</strong> — <code>todo_write</code> flushes the list wholesale; state lives in
+  tool-result details, so it is automatically correct when you branch or
+  fork a session.</li>
+<li><strong>Fail-open Mirror</strong> — closing todo item <code>N: …</code> mirrors ticket N's status
+  automatically; a broken store never breaks the flush.</li>
+<li><strong>Namespace Injection</strong> — delegatees receive <code>TICKET_ROLLOUT_ID</code> in their
+  environment; their writes are stamped with it automatically.</li>
+</ul>
+<h2>Install</h2>
+<p>Two routes: into a target git repo (project-local), or into your global pi
+config (every project, this user).</p>
+<pre><code class="language-sh">make install-repo DEST=~/work/some-repo   # project-local → some-repo/.pi/
+make install-global                       # → ~/.pi/agent/extensions/pi-ticketing/
+</code></pre>
+<p>Project-local extensions load after you trust the project; run <code>/reload</code> in a
+live session to pick one up immediately. To try it without installing:
+<code>pi -e ./extensions/index.ts</code>.</p>
+<h2>Versioning</h2>
+<p>Each release is tagged <code>v&lt;pi-version&gt;-&lt;short-sha&gt;</code> against the pi release it
+was tested with.</p>
+<h2>Links</h2>
+<ul>
+<li>Repository: https://github.com/prompt-cult/pi-ticketing</li>
+<li>Site: https://prompt-cult.github.io/pi-ticketing/</li>
+<li>Sibling projects: <a href="https://github.com/prompt-cult/opencode-ticketing">opencode-ticketing</a> · <a href="https://github.com/prompt-cult/mistral-vibe-ticketing">mistral-vibe-ticketing</a></li>
+</ul>
+    </article>
+    <footer class="article-footer">
+      <a href="../index.html" target="_top">← All field notes</a>
+      <a href="pi-ticketing.html" target="_top">Permalink</a>
+      <a href="../articles/pi-ticketing.md" target="_blank" rel="noopener noreferrer">Source Markdown</a>
+    </footer>
+  </main>
+</body>
+</html>
