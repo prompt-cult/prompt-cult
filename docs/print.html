@@ -300,6 +300,9 @@ is that much of that history is buried in harness-specific files.</p>
 memory.</strong> It is both a CLI and an MCP server, with a bundled skill that teaches
 an agent how to list sessions, inspect a rollout, extract exact records, build
 search indexes, and optionally summarise older work.</p>
+<p>It currently supports <strong>OpenCode, Mistral Vibe, Codex, and Pi</strong>. OpenCode and
+Vibe are the most heavily tested by the user. If you want to help, test it on
+your favourite harness and send a pull request.</p>
 <p>The result is a simple division of labour: the context window is for working;
 the session store is for remembering.</p>
 <h2>Pass by reference, not by prompt dump</h2>
@@ -327,10 +330,6 @@ shadow folders beside the store, never inside it:</p>
 </ul>
 <p>Those shadow folders can be deleted and rebuilt. They are caches, not the
 system of record.</p>
-<p>Four harness adapters cover SQLite and file-based JSONL/content-addressed
-stores. Each MCP server instance binds to one harness, while the CLI selects
-one with <code>--harness &lt;name&gt;</code>. That gives scripts and agents the same core
-workflow across different local session formats.</p>
 <h2>Find the moment, then extract the evidence</h2>
 <p>The skill's strength is the combination of ranked discovery and exact
 recovery.</p>
@@ -385,15 +384,11 @@ per-record clamping when exact reproduction matters.</p>
 <p>The core mining path needs <strong>no API key and no LLM call</strong>. Listing, profiling,
 extraction, indexing, search, and summary-cache inspection all work in a build
 compiled without language-model provider features.</p>
-<p>Mercury summaries are an optional layer. <code>summarise_from</code> can summarise from
-the first unsummarised message id, and <code>prior_period_summary</code> provides an
-orientation to an earlier period of work. The summary cache makes that work
-inspectable: block ranges, type counts, character and token estimates, the
-unsummarised tail, and a one-block rollback operation. Inspecting or rolling
-back the cache does not call a model.</p>
-<p>When a summary is requested, the assembled prompt is sent to the configured
-model service and the usual provider credentials are required. Local-first
-mining should not be confused with local-only summarisation.</p>
+<p>When configured, optional summaries use fast models such as Inception
+Mercury 3 or Mistral Small to give a quick overview of prior work without
+putting a long model wait on the critical path. Pull requests for another
+model are welcome as long as the contributor tests it against future
+releases.</p>
 <h2>A skill for the work between sessions</h2>
 <p>total-recall is at its best when an agent needs to recover context rather than
 merely produce more text:</p>

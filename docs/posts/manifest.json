@@ -84,7 +84,7 @@
       "permalink": "posts/total-recall-skill.html",
       "article": "posts/total-recall-skill-article.html",
       "date": "2026-11-30",
-      "description": "A local-first skill for finding, extracting, and indexing agent session history, with optional Mercury summaries."
+      "description": "A local-first skill for finding, extracting, and indexing agent session history, with optional fast-model summaries."
     }
   ]
 }

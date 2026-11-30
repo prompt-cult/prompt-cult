@@ -301,7 +301,7 @@ Source: https://prompt-cult.github.io/prompt-cult/articles/total-recall-skill.md
 
 ---
 title: "total-recall: searchable memory for agent sessions"
-description: "A local-first skill for finding, extracting, and indexing agent session history, with optional Mercury summaries."
+description: "A local-first skill for finding, extracting, and indexing agent session history, with optional fast-model summaries."
 date: 2026-11-30
 slug: total-recall-skill
 ---
@@ -317,6 +317,10 @@ is that much of that history is buried in harness-specific files.
 memory.** It is both a CLI and an MCP server, with a bundled skill that teaches
 an agent how to list sessions, inspect a rollout, extract exact records, build
 search indexes, and optionally summarise older work.
+
+It currently supports **OpenCode, Mistral Vibe, Codex, and Pi**. OpenCode and
+Vibe are the most heavily tested by the user. If you want to help, test it on
+your favourite harness and send a pull request.
 
 The result is a simple division of labour: the context window is for working;
 the session store is for remembering.
@@ -352,11 +356,6 @@ shadow folders beside the store, never inside it:
 
 Those shadow folders can be deleted and rebuilt. They are caches, not the
 system of record.
-
-Four harness adapters cover SQLite and file-based JSONL/content-addressed
-stores. Each MCP server instance binds to one harness, while the CLI selects
-one with `--harness <name>`. That gives scripts and agents the same core
-workflow across different local session formats.
 
 ## Find the moment, then extract the evidence
 
@@ -431,16 +430,11 @@ The core mining path needs **no API key and no LLM call**. Listing, profiling,
 extraction, indexing, search, and summary-cache inspection all work in a build
 compiled without language-model provider features.
 
-Mercury summaries are an optional layer. `summarise_from` can summarise from
-the first unsummarised message id, and `prior_period_summary` provides an
-orientation to an earlier period of work. The summary cache makes that work
-inspectable: block ranges, type counts, character and token estimates, the
-unsummarised tail, and a one-block rollback operation. Inspecting or rolling
-back the cache does not call a model.
-
-When a summary is requested, the assembled prompt is sent to the configured
-model service and the usual provider credentials are required. Local-first
-mining should not be confused with local-only summarisation.
+When configured, optional summaries use fast models such as Inception
+Mercury 3 or Mistral Small to give a quick overview of prior work without
+putting a long model wait on the critical path. Pull requests for another
+model are welcome as long as the contributor tests it against future
+releases.
 
 ## A skill for the work between sessions
 
