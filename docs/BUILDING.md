@@ -63,6 +63,9 @@ absence of external runtime assets.
 `.github/workflows/docs.yml` runs on documentation changes and manual dispatch.
 It installs the pinned build dependency, regenerates the site, fails when the
 generated files differ from the committed output, runs the unit suite, and
-checks every generated HTML/Markdown file plus `README.md` with lychee. GitHub
+checks every generated HTML/Markdown file plus `README.md` with lychee. The
+site's own production URLs are excluded from this pre-deploy gate because a
+new page cannot be live until after CI; local paths and external links are
+still checked, and the post-deploy live crawl verifies production. GitHub
 Pages continues to publish `docs/` from `main`; the workflow is a quality gate,
 not a second deployment path.
