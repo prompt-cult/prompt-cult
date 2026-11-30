@@ -26,10 +26,23 @@ the generated document metadata rather than rendered as body text. It writes:
 - `docs/posts/<slug>.html` — article permalink and iframe shell
 - `docs/posts/<slug>-article.html` — standalone iframe document
 - `docs/posts/manifest.json` — deterministic article inventory
+- `docs/print.html` — every article in one semantic, JavaScript-free page
+- `docs/plain.txt` — every article source in one plain-text/Markdown file
+- `docs/llms.txt` — llmstxt.org site map with whole-site and source links
+- `docs/robots.txt` — RFC 9309 crawl permission and sitemap pointer
+- `docs/sitemap.xml` — sitemaps.org 0.90 inventory, aggregate page last
+
+Every generated HTML page carries a self-canonical URL, meta description, and
+Open Graph title/type/URL/description. `og:image` is omitted because the site
+has no supported raster social image. The crawler surfaces contain only public
+content already visible to readers; there is no hidden text, keyword stuffing,
+cloaking, or invented freshness.
 
 The established editorial order is retained; additional articles follow in
 filename order. The generator replaces the generated `*.html` files and
 `manifest.json` in `docs/posts/`, so handwritten files do not belong there.
+`print.html` and `plain.txt` are generated from the same article sources as the
+reader pages, so the single-fetch forms cannot drift from the site.
 
 ## Tests
 
@@ -39,5 +52,6 @@ python3 -m unittest discover -s docs -p 'test_*.py' -v
 
 The tests build in repository-local `.tmp/` space and verify deterministic
 output, complete article coverage, Markdown rendering, navigation links,
-responsive styling hooks, stale-output cleanup, and the absence of external
-runtime assets.
+responsive styling hooks, stale-output cleanup, canonical/Open Graph metadata,
+sitemap/llms/robots correctness, whole-site print/plain-text coverage, and the
+absence of external runtime assets.

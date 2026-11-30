@@ -675,6 +675,155 @@ a:focus-visible {
   font-family: inherit;
 }
 
+.print-page {
+  min-height: 100%;
+  background: var(--paper);
+}
+
+.print-header {
+  width: min(100%, 900px);
+  margin: 0 auto;
+  padding: 40px 64px 30px;
+  border-bottom: 1px solid var(--line);
+}
+
+.print-home {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.print-home span {
+  margin-right: 5px;
+  color: var(--accent-dark);
+}
+
+.print-kicker {
+  margin: 42px 0 14px;
+  color: var(--accent-dark);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.print-header h1 {
+  margin: 0 0 18px;
+  font-family: var(--serif);
+  font-size: clamp(48px, 7vw, 76px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.print-header > p:not(.print-kicker) {
+  max-width: 680px;
+  margin: 0 0 28px;
+  color: #4e5349;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.print-navigation {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.print-navigation ol {
+  columns: 2;
+  margin: 0;
+  padding-left: 1.4em;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.print-navigation li {
+  break-inside: avoid;
+}
+
+.print-navigation a {
+  color: var(--accent-dark);
+}
+
+.print-document {
+  width: min(100%, 900px);
+  margin: 0 auto;
+  padding: 20px 64px 50px;
+}
+
+.print-article {
+  scroll-margin-top: 24px;
+}
+
+.print-article + .print-article {
+  margin-top: 70px;
+  padding-top: 54px;
+  border-top: 1px solid #c9c3b7;
+}
+
+.print-footer {
+  display: flex;
+  width: min(100%, 900px);
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  margin: 0 auto;
+  padding: 22px 64px 40px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.print-footer a {
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .print-header {
+    padding: 28px 24px 24px;
+  }
+
+  .print-header h1 {
+    font-size: clamp(44px, 13vw, 64px);
+  }
+
+  .print-navigation ol {
+    columns: 1;
+  }
+
+  .print-document {
+    padding: 12px 24px 36px;
+  }
+
+  .print-article + .print-article {
+    margin-top: 48px;
+    padding-top: 38px;
+  }
+
+  .print-footer {
+    padding: 20px 24px 32px;
+  }
+}
+
+@media print {
+  .print-home,
+  .print-navigation,
+  .print-footer {
+    display: none;
+  }
+
+  .print-header,
+  .print-document {
+    width: 100%;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .print-article + .print-article {
+    break-before: page;
+  }
+}
+
 @media (max-width: 980px) {
   .site-shell {
     grid-template-columns: 300px minmax(0, 1fr);

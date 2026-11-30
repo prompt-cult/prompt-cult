@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="Skills, documentation, sessions, and articles from prompt-cult.">
+    <title>All field notes — prompt-cult</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://prompt-cult.github.io/prompt-cult/print.html">
+    <meta property="og:title" content="All field notes — prompt-cult">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://prompt-cult.github.io/prompt-cult/print.html">
+    <meta property="og:description" content="Skills, documentation, sessions, and articles from prompt-cult.">
+    <link rel="stylesheet" href="assets/site.css">
+  </head>
+<body class="print-page">
+  <header class="print-header">
+    <a class="print-home" href="index.html"><span aria-hidden="true">←</span> Home</a>
+    <p class="print-kicker">Single-fetch archive</p>
+    <h1>All field notes</h1>
+    <p>Skills, documentation, sessions, and articles from prompt-cult.</p>
+    <nav class="print-navigation" aria-label="All field notes">
+      <ol>
+        <li><a href="#vanilla-pod-js-consolidated">Week note: vanilla-pod-js, consolidated</a></li>
+        <li><a href="#total-recall-and-org-tools">Total-recall and the tools of prompt-cult</a></li>
+        <li><a href="#lua-lunet-uvrr-core-week">Week note: lua-lunet/uvrr-core</a></li>
+        <li><a href="#lua-lunet-lunet-locks-week">Week note: lua-lunet/lunet-locks</a></li>
+        <li><a href="#lua-lunet-paxe-core-week">Week note: lua-lunet/paxe-core</a></li>
+        <li><a href="#lua-lunet-lunet-corfu-week">Week note: lua-lunet/lunet-corfu</a></li>
+        <li><a href="#lua-lunet-tbio-core-week">Week note: lua-lunet/tbio-core</a></li>
+        <li><a href="#mistral-vibe-ticketing">mistral-vibe-ticketing</a></li>
+        <li><a href="#pi-ticketing">pi-ticketing</a></li>
+        <li><a href="#total-recall-skill">Give your agents a memory they can actually query</a></li>
+      </ol>
+    </nav>
+  </header>
+  <main class="print-document">
+    <section class="print-article" id="vanilla-pod-js-consolidated">
+      <div class="article-body">
+<h1>Week note: vanilla-pod-js, consolidated</h1>
+<p>vanilla-pod-js is the organisation's first published skill: framework-free
+browser JavaScript with JTD schemas compiled ahead of time into
+dependency-free validators, frozen immutable data at the trust boundary,
+typed fetchers over NDJSON row streams that fail closed, and JSDoc checked
+by tsc without transpiling. Skill: <a href="https://github.com/prompt-cult/prompt-cult/blob/2026.11.06/skills/vanilla-pod-js/SKILL.md">SKILL.md</a>;
+fixture: <a href="https://github.com/prompt-cult/prompt-cult/tree/2026.11.06/skills/vanilla-pod-js/fixture">fixture/</a>.</p>
+<p>The idea lived as a scatter of gists and repo docs — a browser-baseline
+note duplicated across files, a DTO convention, two functional-fetcher
+designs, a teal-for-tooling note, and a Java pickler. The consolidation ran
+as a linear margin-note map-reduce: parallel mappers extracted 998 margin
+notes from every version of every source, a shuffle grouped them into 892
+concept keys, and a reduce produced a 743-entry universe glossary with full
+provenance.</p>
+<p>The brief came from a scrub with an explicit bar: only what directly
+generalises to the vanilla-pod-js skeleton makes the cut. 240 of 743
+entries survived; 503 dropped, each with a recorded reason — sibling
+runtime mechanics, emitter internals, repo process. Twenty-eight of the
+survivors were principles that earned their place from other languages'
+sources. Seventeen contradictions in the source material — including a
+file suffix spelled against its own acronym — were stopped at the Andon
+line and settled by explicit ruling before synthesis.</p>
+<p>The result ships with its own proof: a fixture whose check gate generates
+validators from schemas with the real compiler, fails a fetcher closed on
+the first bad row, freezes deeply, and keeps a missing switch case a
+compile error. The two repeated gists that seeded the run now point here;
+their histories remain in the gist revisions.</p>
+      </div>
+    </section>
+    <section class="print-article" id="total-recall-and-org-tools">
+      <div class="article-body">
+<h1>Total-recall and the tools of prompt-cult</h1>
+<p>total-recall is the organisation's memory tool: an MCP server that compacts
+agent sessions with Mercury 2.5 and mines their rollout logs with a
+full-text index. Compaction returns the state of a session — accomplished,
+current work, files, next steps, key decisions. Search runs over per-session
+shadow indexes; a session profile reports size, role counts, and events.</p>
+<p>It earned its keep in the vanilla-pod-js run. Three mapper agents died on
+API errors after writing partial notes, and their findings never reached a
+report. The audit agent used total-recall to find the dead rollouts, read
+their reasoning, and recover a real one: a divergence between two copies of
+a codegen spec that one agent had spotted mid-reasoning and never written
+down. The audit then double-checked it against the files by direct diff and
+confirmed it. Errors of commission caught; nothing papered over.</p>
+<p>Other tools in the org:</p>
+<ul>
+<li><a href="https://github.com/prompt-cult/json-type-definition-RFC-8927">json-type-definition-RFC-8927</a>
+  — jtd-codegen, the ahead-of-time JTD validator generator for JavaScript,
+  Lua, Python, Rust, and WASM; the tool the vanilla-pod-js skill builds on.</li>
+<li><a href="https://github.com/prompt-cult/opencode-subagent-delegation">opencode-subagent-delegation</a>
+  — the delegation process this whole pipeline ran on: one spec per item,
+  one agent per spec, agents stage and never commit, the orchestrator
+  reviews and commits. Tool-agnostic by design.</li>
+<li><a href="https://github.com/prompt-cult/vps-grapevine">vps-grapevine</a> — a
+  long-running remote agent for managing EU-based VPS hosts.</li>
+<li><a href="https://github.com/prompt-cult/git-veil">git-veil</a> — encryption of your
+  secrets within your git repo.</li>
+<li><a href="https://github.com/prompt-cult/ssh-tunnel-manager">ssh-tunnel-manager</a> —
+  a macOS menu bar app for managing SSH port forwards.</li>
+<li>Forks kept for work: codex, opencode, mistral-vibe.</li>
+</ul>
+<p>One repo per tool, plain and findable. The skills live here; the tools
+live beside them.</p>
+      </div>
+    </section>
+    <section class="print-article" id="lua-lunet-uvrr-core-week">
+      <div class="article-body">
+<h1>Week note: lua-lunet/uvrr-core</h1>
+<p>uVRR — Unbounded Viewstamped Replication Revisited — as an embeddable,
+FFI-friendly, sans-I/O replication core.</p>
+<p>The week's work was the failover story, told as a rung ladder: a narrated,
+bookmarkable walk through a view change. Rung seven ran the quorum race —
+the primary's own ack lands first, the far backup's arrives mid-flight and
+still counts, and the client's response fires at quorum. Rung eight was the
+whole view change in one walk: heartbeats freeze, suspicion accrues,
+start-view-change broadcasts, the new primary is elected on the identical
+log, and service resumes. Rung nine was withdrawn — the ladder is now eight
+bookmarks over 234 seconds, and reconfiguration returns in its own piece
+another time.</p>
+<p>Under the demo: human-facing names for the Status and wire Tag types
+(encodings untouched), and the reincarnation rule pinned — an announcement
+must be attributed to the new identity.</p>
+<p>The video derivative draws the same beats as the simulation; when a rung
+dies, its voice comes off the tail.</p>
+      </div>
+    </section>
+    <section class="print-article" id="lua-lunet-lunet-locks-week">
+      <div class="article-body">
+<h1>Week note: lua-lunet/lunet-locks</h1>
+<p>lunet-locks is an advisory locks server built on the Rust FFI uVRR core.</p>
+<p>The week was integration and CI: the PAXE datagram-encryption core came in
+at v0.2.0 and went out again as v0.3.0 (startup check, a sodium-dynamic
+flavour, a release pipeline). The docker simulation's CI lane needed the
+packages scope to pull its pinned AOF artifact from ghcr, and the macOS
+lane moved to the macos-14 image — Zig 0.14.1 cannot link the build runner
+against the macOS 26 SDK that macos-latest ships. The project tree now owns
+luasocket: Debian happens to pull lua-socket system-wide, brew does not, so
+the bootstrap's fallback cpath carries the project's own C rocks.</p>
+<p>In flight: the signal matrix and the live hard gate — every catchable exit
+is the clean stop.</p>
+      </div>
+    </section>
+    <section class="print-article" id="lua-lunet-paxe-core-week">
+      <div class="article-body">
+<h1>Week note: lua-lunet/paxe-core</h1>
+<p>paxe-core is the PAXE datagram-encryption core that lunet-locks consumes.</p>
+<p>The week cut a release and widened a pipe. Version 0.2.0 widened the
+channel to u32 and now derives the payload length from the datagram's
+geometry rather than assuming it. Version 0.3.0 added a startup check and
+shipped two release flavours — self-contained, with sodium vendored, and
+system-sodium, which links the system's library — with the release notes
+explaining the two archives and the CI toolchain pinned with rustfmt and
+clippy components.</p>
+      </div>
+    </section>
+    <section class="print-article" id="lua-lunet-lunet-corfu-week">
+      <div class="article-body">
+<h1>Week note: lua-lunet/lunet-corfu</h1>
+<p>lunet-corfu is a model-driven first walking skeleton in the lunet
+constellation — Corfu-style log service over the uVRR lineage.</p>
+<p>The week was making Linux builds honest. The CI job pins rust 1.96 (the
+lockfile resolved time 0.3.55 against it) and fetches a pinned Zig onto
+PATH before the workspace build, because both the lunet-sn and aof build
+scripts run zig for the engine archive. The linux x86_64 link now carries
+Zig's stack-probe routine — the system-cc link has no zig compiler_rt to
+provide it, and aarch64 does not probe. The link shims moved into a shared
+build-dependency crate (sn-link-shims) so lunet-sn's test artifacts link
+the archive exactly as the binary does. The lunet-advisory-lock pin was
+refreshed to the hardened v0.2.0 tag's actual commit: the stale lockfile
+carried the pre-hardening AOF submodule whose comptime AES assert pinned
+the wrong CPU set on x86_64.</p>
+      </div>
+    </section>
+    <section class="print-article" id="lua-lunet-tbio-core-week">
+      <div class="article-body">
+<h1>Week note: lua-lunet/tbio-core</h1>
+<p>tbio-core is the TigerBeetle IO subsystem, studied and rebuilt for the
+lunet constellation.</p>
+<p>The week put a boot-read law in place: checksum rot refuses loudly instead
+of limping on, thresholds log their spread, and blocks carry readable state
+strings. The native build target now reads the cargo target arch for its
+CPU feature set — the vendored checksum's comptime assert needs both aes
+and avx on x86_64, so a native amd64 build carries baseline plus aes plus
+avx, where baseline plus aes alone left the assert unreachable.</p>
+      </div>
+    </section>
+    <section class="print-article" id="mistral-vibe-ticketing">
+      <div class="article-body">
+<h1>mistral-vibe-ticketing</h1>
+<p>It provides a Jira-like experience for opencode agents using a single SQLite database.</p>
+<h2>Key Features</h2>
+<ul>
+<li><strong>Immutable Records</strong>: Tickets are immutable records with append-only comment streams.</li>
+<li><strong>Single Source of Truth</strong>: One SQLite database shared by all projects and worktrees.</li>
+<li><strong>Compatible with Mistral Vibe</strong>: Built for the <code>ai.mistral.vibe</code> extensions.</li>
+</ul>
+<h2>Tools</h2>
+<p>Includes: <code>ticket_add</code>, <code>ticket_get</code>, <code>ticket_list</code>, <code>ticket_comment</code>, <code>ticket_status</code>, <code>ticket_rules</code>, <code>ticket_help</code>.</p>
+<h2>Detailed Description</h2>
+<p>Mistral Vibe plugin (Agent Plugins 1.0 + <code>ai.mistral.vibe</code>
+extensions). Registration layer only — the contract is unchanged:</p>
+<ul>
+<li>A ticket is an IMMUTABLE record with an APPEND-ONLY comment stream; STATUS
+ is the only field that ever changes. Nothing is ever deleted.</li>
+<li><code>rollout_id</code> IS the session id — one id, no other.</li>
+<li>One tool per action; per-tool JTD schemas; every failure returns
+ <code>{code, message, corrected_call}</code> (re-emit verbatim → success).</li>
+<li>The built-in todo list is hot ordering; the ticket store is cold storage.
+ The todo mirror hook closes ticket <code>N</code> when todo item <code>N: …</code> closes.</li>
+<li>One SQLite DB outside every repo, shared by all TUIs on all projects and
+ worktrees: <code>~/.config/mistral-vibe/mistral-vibe-ticketing/ticket.db</code>
+ (override with <code>TICKET_DB_HOME</code>).</li>
+</ul>
+<h2>Tools</h2>
+<p><code>ticketing.ticket_add</code> / <code>ticket_get</code> / <code>ticket_list</code> / <code>ticket_comment</code> /
+<code>ticket_status</code> / <code>ticket_rules</code> / <code>ticket_help</code>. Full contract:
+<code>ticket_help</code>.</p>
+<h2>Install (agent-friendly)</h2>
+<pre><code class="language-sh">./install.sh          # global: ~/.vibe/plugins/ticketing/, then /reload
+# or project scope (trusted folder):
+mkdir -p .vibe/plugins &amp;&amp; cp -R &quot;$(pwd)&quot; .vibe/plugins/ticketing &amp;&amp; /reload
+</code></pre>
+<p>Requires <code>bun</code> on PATH (run <code>command -v bun</code> to prove it before install; the
+imperative is "do not fetch modules at build time" — none are fetched).</p>
+<h2>Test</h2>
+<pre><code class="language-sh">TICKET_DB_HOME=$(mktemp -d .tmp/db-XXXX) bun test server/ticket.test.ts
+</code></pre>
+<p>16 tests: the split-tool contract, per-tool required schemas, the envelope on
+every failure path, the verbatim-re-emit acceptance, the todowrite mirror.</p>
+      </div>
+    </section>
+    <section class="print-article" id="pi-ticketing">
+      <div class="article-body">
+<h1>pi-ticketing</h1>
+<p><strong>Tickets, todos, and delegation for pi. One SQLite file. Every session, every repo.</strong></p>
+<p><code>pi-ticketing</code> is the pi-native port of the same ticketing contract that powers
+<a href="https://github.com/prompt-cult/mistral-vibe-ticketing">mistral-vibe-ticketing</a>.
+It provides a Jira-like experience for pi agents: immutable records with
+append-only comment streams, a hot todo list that mirrors status onto tickets,
+and subagent delegation with injected ticket namespaces.</p>
+<h2>Core Workflow</h2>
+<ol>
+<li><strong>Create a ticket</strong> — <code>ticket_add todo="one-line summary" md_content=&lt;spec&gt;</code>
+   returns the permanent global number <strong>N</strong>. The body is written once, here —
+   never after. Your session is stamped as the owner; you never pass a session
+   id to add.</li>
+<li><strong>Todo</strong> — append item <strong><code>N: &lt;descriptive name&gt;</code></strong> at the end of the list.
+   Closing the item closes ticket N automatically (fail-open).</li>
+<li><strong>Work</strong> — everything after creation is a comment:
+   <code>ticket_comment id=N content="..."</code> — a short go/no-go note (≤1000 chars).</li>
+<li><strong>Status</strong> — <code>ticket_status id=N rollout_id=&lt;owner&gt; status=...</code> is the only
+   mutation. To supersede, set the status and name the replacement ticket in
+   a comment.</li>
+<li><strong>Delegate</strong> — <code>delegate { id: N, task: "..." }</code> hands the ticket to a spawned
+   pi subagent with an isolated context. The delegatee's first calls are
+   <code>ticket_get id=N</code> and <code>ticket_rules</code> — obey every rule it returns.</li>
+</ol>
+<h2>Key Features</h2>
+<ul>
+<li><strong>Persistent State</strong> — one SQLite file (<code>~/.pi/agent/ticketing/ticket.db</code>,
+  WAL mode, <code>node:sqlite</code>) shared by all sessions on all projects and
+  worktrees; the autoincrement id is the only global ticket number.</li>
+<li><strong>Strict Contract</strong> — one tool per action; TypeBox schemas enforce each
+  tool's legal parameters at the harness layer; every failure returns
+  <code>{code, message, corrected_call}</code> (re-emit verbatim → success).</li>
+<li><strong>Hot Ordering</strong> — <code>todo_write</code> flushes the list wholesale; state lives in
+  tool-result details, so it is automatically correct when you branch or
+  fork a session.</li>
+<li><strong>Fail-open Mirror</strong> — closing todo item <code>N: …</code> mirrors ticket N's status
+  automatically; a broken store never breaks the flush.</li>
+<li><strong>Namespace Injection</strong> — delegatees receive <code>TICKET_ROLLOUT_ID</code> in their
+  environment; their writes are stamped with it automatically.</li>
+</ul>
+<h2>Install</h2>
+<p>Two routes: into a target git repo (project-local), or into your global pi
+config (every project, this user).</p>
+<pre><code class="language-sh">make install-repo DEST=~/work/some-repo   # project-local → some-repo/.pi/
+make install-global                       # → ~/.pi/agent/extensions/pi-ticketing/
+</code></pre>
+<p>Project-local extensions load after you trust the project; run <code>/reload</code> in a
+live session to pick one up immediately. To try it without installing:
+<code>pi -e ./extensions/index.ts</code>.</p>
+<h2>Versioning</h2>
+<p>Each release is tagged <code>v&lt;pi-version&gt;-&lt;short-sha&gt;</code> against the pi release it
+was tested with.</p>
+<h2>Links</h2>
+<ul>
+<li>Repository: https://github.com/prompt-cult/pi-ticketing</li>
+<li>Site: https://prompt-cult.github.io/pi-ticketing/</li>
+<li>Sibling projects: <a href="https://github.com/prompt-cult/mistral-vibe-ticketing">mistral-vibe-ticketing</a></li>
+</ul>
+      </div>
+    </section>
+    <section class="print-article" id="total-recall-skill">
+      <div class="article-body">
+<h1>Give your agents a memory they can actually query</h1>
+<p>Agent sessions are valuable long after the live context window fills. They
+contain the user's exact instructions, design discussions, tool calls, failed
+approaches, and decisions that never made it into a final report. The problem
+is that much of that history is buried in harness-specific files.</p>
+<p><strong>total-recall turns those local rollout stores into queryable long-term
+memory.</strong> It is both a CLI and an MCP server, with a bundled skill that teaches
+an agent how to list sessions, inspect a rollout, extract exact records, build
+search indexes, and optionally summarise older work.</p>
+<p>The result is a simple division of labour: the context window is for working;
+the session store is for remembering.</p>
+<h2>Pass by reference, not by prompt dump</h2>
+<p>The design follows the
+<a href="https://arxiv.org/abs/2607.20709">NOOA paper</a>: pass historical rollouts by
+reference instead of serialising the whole program state into a prompt.</p>
+<p>An agent gets a bounded preview of past events and can follow references to
+larger records when needed. That makes history useful without forcing every
+old tool result, reasoning trace, and file payload into the current request.
+Search can locate the moment something happened; extraction can then recover
+the exact source record.</p>
+<p>This is the difference between an agent that says “I think we discussed this”
+and one that can show the relevant user message, tool call, or compaction
+boundary.</p>
+<h2>Local-first, read-only mining</h2>
+<p>Every supported harness already writes session history to disk. total-recall
+reads those existing stores rather than requiring a separate upload or a new
+logging pipeline.</p>
+<p>The source stores are opened read-only. Derived data goes into disposable
+shadow folders beside the store, never inside it:</p>
+<ul>
+<li>one full-text index per session;</li>
+<li>a profile cache per session;</li>
+<li>an inspectable summary cache with block coverage and text parts.</li>
+</ul>
+<p>Those shadow folders can be deleted and rebuilt. They are caches, not the
+system of record.</p>
+<p>Four harness adapters cover SQLite and file-based JSONL/content-addressed
+stores. Each MCP server instance binds to one harness, while the CLI selects
+one with <code>--harness &lt;name&gt;</code>. That gives scripts and agents the same core
+workflow across different local session formats.</p>
+<h2>Find the moment, then extract the evidence</h2>
+<p>The skill's strength is the combination of ranked discovery and exact
+recovery.</p>
+<p><code>index_sessions</code> builds or refreshes per-session
+<a href="https://github.com/quickwit-oss/tantivy">tantivy</a> indexes. Available message
+content and thinking are indexed, with session id, role, timestamp, and sequence
+number stored for display. Search merges the strongest hits across the selected
+sessions and marks matches that came from thinking rather than visible text.</p>
+<p>For a verbatim question, however, search is only the locator. <code>extract_by_type</code>
+returns the underlying records. It can select user messages, assistant text,
+tool activity, thinking, todo history, compaction points, and question/answer
+pairs. <code>extract_user_messages</code> focuses on what the user actually said, and
+<code>extract_messages</code> provides the normalised message stream over MCP.</p>
+<p>That separation matters. A search fragment helps an agent find a promising
+session; extraction lets it check the claim against the source.</p>
+<p>A minimal CLI workflow looks like this:</p>
+<pre><code class="language-bash">total-recall --harness &lt;name&gt; list
+total-recall --harness &lt;name&gt; index --hours 24
+total-recall --harness &lt;name&gt; do-android-dream-of-electric-sheep \
+  --query &quot;why did we change the interface&quot; --hours 48
+</code></pre>
+<p>The MCP surface exposes the same operations to an agent through JSON-RPC 2.0
+over stdio. Start the server with:</p>
+<pre><code class="language-bash">total-recall mcp --harness &lt;name&gt;
+</code></pre>
+<p>The generated MCP schemas and <code>total-recall --help</code> are the parameter
+authorities for each installed version.</p>
+<h2>Bounded output without silent loss</h2>
+<p>History can be enormous. total-recall therefore treats response size as a
+first-class contract rather than an afterthought.</p>
+<p>MCP extraction defaults to 100 records, with a maximum of 1,000, and an 8 MiB
+response budget. Metadata reports the total, offset, limits, and any clamped
+record indices. When a record array exceeds its byte budget, the response keeps
+a valid, never-torn prefix and appends an EOF marker naming a private JSONL
+overflow file. That file contains every selected record after any explicit
+per-record clamp and is pruned after 24 hours.</p>
+<p>There are two distinct controls:</p>
+<ul>
+<li><strong>Byte-budget overflow</strong> moves every selected record into the overflow file;
+  it does not itself clamp their content.</li>
+<li><strong><code>max_record_bytes</code></strong> explicitly limits individual records. A positive value
+  can truncate content. Setting it to <code>0</code> disables per-record clamping and is
+  the exact-fidelity choice for native tool inputs and results.</li>
+</ul>
+<p>CLI extraction is unbounded unless <code>--limit</code> or <code>--max-bytes</code> is supplied;
+<code>--max-record-bytes</code> independently clamps each record. These are deliberate
+differences between an agent-facing MCP response and a script's stdout stream.</p>
+<p>The practical rule is simple: use bounded responses for routine exploration,
+follow the overflow report when you need the full selection, and disable
+per-record clamping when exact reproduction matters.</p>
+<h2>Optional summaries, not a mandatory model dependency</h2>
+<p>The core mining path needs <strong>no API key and no LLM call</strong>. Listing, profiling,
+extraction, indexing, search, and summary-cache inspection all work in a build
+compiled without language-model provider features.</p>
+<p>Mercury summaries are an optional layer. <code>summarise_from</code> can summarise from
+the first unsummarised message id, and <code>prior_period_summary</code> provides an
+orientation to an earlier period of work. The summary cache makes that work
+inspectable: block ranges, type counts, character and token estimates, the
+unsummarised tail, and a one-block rollback operation. Inspecting or rolling
+back the cache does not call a model.</p>
+<p>When a summary is requested, the assembled prompt is sent to the configured
+model service and the usual provider credentials are required. Local-first
+mining should not be confused with local-only summarisation.</p>
+<h2>A skill for the work between sessions</h2>
+<p>total-recall is at its best when an agent needs to recover context rather than
+merely produce more text:</p>
+<ul>
+<li>find the session where a design decision was made;</li>
+<li>recover a user's exact wording;</li>
+<li>inspect tool input and output without guessing from a summary;</li>
+<li>search reasoning that never became a visible assistant message;</li>
+<li>reconstruct todo or compaction history;</li>
+<li>continue work with a clear account of what is already cached and what remains.</li>
+</ul>
+<p>It does not replace the harness's live context, and it does not make every
+historical fact correct. It makes the historical record reachable, inspectable,
+and bounded enough to use.</p>
+<p>That is a powerful foundation for durable agent memory: your rollout files stay
+on your machine, your source stores stay read-only, and the skill gives your
+agent a disciplined way to search them when the context window is no longer
+enough.</p>
+<p>See the <a href="https://prompt-cult.github.io/total-recall/">public documentation</a> for
+installation, MCP registration, configuration, and the full tool reference.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="print-footer">
+    <a href="plain.txt">Plain-text version</a>
+    <a href="llms.txt">LLM site map</a>
+    <a href="https://github.com/prompt-cult/prompt-cult" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

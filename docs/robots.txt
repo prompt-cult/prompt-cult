@@ -1,0 +1,5 @@
+# All content on this site is public documentation.
+User-agent: *
+Allow: /
+
+Sitemap: https://prompt-cult.github.io/prompt-cult/sitemap.xml

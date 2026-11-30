@@ -15,6 +15,8 @@ from pathlib import Path
 REQUIRED_MARKDOWN_VERSION = "3.10.2"
 MARKDOWN_EXTENSIONS = ["extra", "meta", "sane_lists"]
 SITE_TITLE = "prompt-cult — field notes"
+SITE_DESCRIPTION = "Skills, documentation, sessions, and articles from prompt-cult."
+SITE_URL = "https://prompt-cult.github.io/prompt-cult/"
 REPOSITORY_URL = "https://github.com/prompt-cult/prompt-cult"
 SLUG_PATTERN = re.compile(r"[a-z0-9][a-z0-9-]*\Z")
 EDITORIAL_ORDER = (
@@ -199,8 +201,9 @@ def post_list(posts, current_slug, is_home):
     return "\n".join(items)
 
 
-def page_head(title, description, stylesheet):
+def page_head(title, description, stylesheet, canonical_path, og_type="website"):
     icon_href = f"{stylesheet.rsplit('/', 1)[0]}/favicon.svg"
+    canonical_url = SITE_URL + canonical_path
     return f"""  <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -208,6 +211,11 @@ def page_head(title, description, stylesheet):
     <meta name="description" content="{escape(description)}">
     <title>{escape(title)}</title>
     <link rel="icon" href="{icon_href}" type="image/svg+xml">
+    <link rel="canonical" href="{escape(canonical_url)}">
+    <meta property="og:title" content="{escape(title)}">
+    <meta property="og:type" content="{escape(og_type)}">
+    <meta property="og:url" content="{escape(canonical_url)}">
+    <meta property="og:description" content="{escape(description)}">
     <link rel="stylesheet" href="{stylesheet}">
   </head>"""
 
@@ -218,11 +226,15 @@ def render_shell(post, posts, is_home=False):
     catalog_href = "catalog.html" if is_home else "../catalog.html"
     permalink_href = post.permalink if is_home else Path(post.permalink).name
     source_href = prefix + post.source
+    print_href = prefix + "print.html"
+    plain_href = prefix + "plain.txt"
     iframe_source = post.article if is_home else Path(post.article).name
     document_title = SITE_TITLE if is_home else f"{post.title} — prompt-cult"
+    canonical_path = "index.html" if is_home else post.permalink
+    og_type = "website" if is_home else "article"
     return f"""<!doctype html>
 <html lang="en">
-{page_head(document_title, post.description or post.excerpt, prefix + "assets/site.css")}
+{page_head(document_title, post.description or post.excerpt, prefix + "assets/site.css", canonical_path, og_type)}
 <body>
   <a class="skip-link" href="#reader">Skip to article</a>
   <div class="site-shell">
@@ -240,6 +252,8 @@ def render_shell(post, posts, is_home=False):
       </nav>
       <footer class="sidebar-footer">
         <a href="{catalog_href}">Skills &amp; tools</a>
+        <a href="{print_href}">Print</a>
+        <a href="{plain_href}">Text</a>
         <a href="{REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
       </footer>
     </aside>
@@ -269,7 +283,7 @@ def render_article(post, index, body):
     )
     return f"""<!doctype html>
 <html lang="en">
-{page_head(f"{post.title} — prompt-cult", post.description or post.excerpt, "../assets/site.css")}
+{page_head(f"{post.title} — prompt-cult", post.description or post.excerpt, "../assets/site.css", post.article, "article")}
 <body class="article-page">
   <main class="article-document">
     <header class="article-meta">
@@ -293,7 +307,7 @@ def render_article(post, index, body):
 def render_catalog():
     return f"""<!doctype html>
 <html lang="en">
-{page_head("Skills & tools — prompt-cult", "Skills, tooling, and related organisations from prompt-cult.", "assets/site.css")}
+{page_head("Skills & tools — prompt-cult", "Skills, tooling, and related organisations from prompt-cult.", "assets/site.css", "catalog.html")}
 <body class="catalog-page">
   <header class="catalog-header">
     <a class="brand brand-on-light" href="index.html" aria-label="prompt-cult field notes home">
@@ -347,11 +361,134 @@ def render_catalog():
   </main>
   <footer class="catalog-footer">
     <span>prompt-cult/prompt-cult</span>
-    <span>Served as static files from <code>docs/</code>.</span>
+    <span><a href="print.html">Print</a> · <a href="plain.txt">Plain text</a> · <a href="llms.txt">llms.txt</a></span>
   </footer>
 </body>
 </html>
 """
+
+
+def render_print(posts, rendered):
+    navigation = []
+    articles = []
+    for post, body in rendered:
+        navigation.append(
+            f'        <li><a href="#{post.slug}">{escape(post.title)}</a></li>'
+        )
+        articles.append(
+            f"""    <section class="print-article" id="{post.slug}">
+      <div class="article-body">
+{body}
+      </div>
+    </section>"""
+        )
+    return f"""<!doctype html>
+<html lang="en">
+{page_head("All field notes — prompt-cult", SITE_DESCRIPTION, "assets/site.css", "print.html", "website")}
+<body class="print-page">
+  <header class="print-header">
+    <a class="print-home" href="index.html"><span aria-hidden="true">←</span> Home</a>
+    <p class="print-kicker">Single-fetch archive</p>
+    <h1>All field notes</h1>
+    <p>{escape(SITE_DESCRIPTION)}</p>
+    <nav class="print-navigation" aria-label="All field notes">
+      <ol>
+{chr(10).join(navigation)}
+      </ol>
+    </nav>
+  </header>
+  <main class="print-document">
+{chr(10).join(articles)}
+  </main>
+  <footer class="print-footer">
+    <a href="plain.txt">Plain-text version</a>
+    <a href="llms.txt">LLM site map</a>
+    <a href="{REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>
+"""
+
+
+def render_plain_text(posts, docs_dir):
+    parts = [
+        f"# {SITE_TITLE}",
+        "",
+        f"> {SITE_DESCRIPTION}",
+        "",
+        f"Source: {SITE_URL}",
+        "",
+    ]
+    for post in posts:
+        source = (docs_dir / post.source).read_text(encoding="utf-8").rstrip()
+        parts.extend(
+            [
+                "-" * 72,
+                f"Source: {SITE_URL}{post.source}",
+                "",
+                source,
+                "",
+            ]
+        )
+    return "\n".join(parts).rstrip() + "\n"
+
+
+def render_llms(posts):
+    lines = [
+        f"# {SITE_TITLE}",
+        "",
+        f"> {SITE_DESCRIPTION}",
+        "",
+        "The whole site in one fetch:",
+        "",
+        f"- [All field notes, one HTML page]({SITE_URL}print.html)",
+        f"- [All field notes, plain text]({SITE_URL}plain.txt)",
+        "",
+        "## Key pages",
+        "",
+        f"- [Home]({SITE_URL}index.html)",
+        f"- [Skills and tools]({SITE_URL}catalog.html)",
+        "",
+        "## Articles",
+        "",
+    ]
+    for post in posts:
+        lines.append(
+            f"- [{post.title}]({SITE_URL}{post.permalink}) — "
+            f"[Markdown source]({SITE_URL}{post.source})"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def render_sitemap(posts):
+    paths = ["index.html", "catalog.html"]
+    for post in posts:
+        paths.extend([post.permalink, post.article])
+    paths.append("print.html")
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for path in paths:
+        lines.extend(
+            [
+                "  <url>",
+                f"    <loc>{escape(SITE_URL + path)}</loc>",
+                "  </url>",
+            ]
+        )
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def render_robots():
+    return (
+        "# All content on this site is public documentation.\n"
+        "User-agent: *\n"
+        "Allow: /\n"
+        "\n"
+        f"Sitemap: {SITE_URL}sitemap.xml\n"
+    )
 
 
 def render_manifest(posts):
@@ -389,6 +526,11 @@ def build(docs_dir):
     outputs = {
         Path("index.html"): render_shell(posts[0], posts, is_home=True),
         Path("catalog.html"): render_catalog(),
+        Path("print.html"): render_print(posts, rendered),
+        Path("plain.txt"): render_plain_text(posts, docs_dir),
+        Path("llms.txt"): render_llms(posts),
+        Path("robots.txt"): render_robots(),
+        Path("sitemap.xml"): render_sitemap(posts),
         Path("posts/manifest.json"): render_manifest(posts),
     }
     for index, (post, body) in enumerate(rendered, start=1):

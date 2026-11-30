@@ -15,6 +15,16 @@ from urllib.parse import urlsplit
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DOCS_DIR = REPO_ROOT / "docs"
 SCRATCH_DIR = REPO_ROOT / ".tmp"
+GENERATED_ROOT_FILES = {
+    "index.html",
+    "catalog.html",
+    "print.html",
+    "plain.txt",
+    "llms.txt",
+    "robots.txt",
+    "sitemap.xml",
+    "posts/manifest.json",
+}
 
 
 def load_build_module():
@@ -72,8 +82,8 @@ class BuildTests(unittest.TestCase):
             shutil.copyfile(source, self.docs_dir / "articles" / source.name)
 
     def snapshot(self):
-        paths = [self.docs_dir / "index.html", self.docs_dir / "catalog.html"]
-        paths.extend(sorted((self.docs_dir / "posts").glob("*")))
+        paths = [self.docs_dir / name for name in sorted(GENERATED_ROOT_FILES)]
+        paths.extend(sorted((self.docs_dir / "posts").glob("*.html")))
         return {
             str(path.relative_to(self.docs_dir)): hashlib.sha256(
                 path.read_bytes()
@@ -95,12 +105,12 @@ class BuildTests(unittest.TestCase):
     def test_checked_in_output_matches_generator(self):
         self.copy_repository_articles()
         self.build.build(self.docs_dir)
-        generated_paths = {"index.html", "catalog.html", "posts/manifest.json"}
+        generated_paths = set(GENERATED_ROOT_FILES)
         generated_paths.update(
             str(path.relative_to(self.docs_dir))
             for path in (self.docs_dir / "posts").glob("*.html")
         )
-        checked_in_paths = {"index.html", "catalog.html", "posts/manifest.json"}
+        checked_in_paths = set(GENERATED_ROOT_FILES)
         checked_in_paths.update(
             str(path.relative_to(DOCS_DIR))
             for path in (DOCS_DIR / "posts").glob("*.html")
@@ -248,7 +258,11 @@ Visible article body.
     def test_all_generated_local_links_resolve(self):
         self.copy_repository_articles()
         self.build.build(self.docs_dir)
-        pages = [self.docs_dir / "index.html", self.docs_dir / "catalog.html"]
+        pages = [
+            self.docs_dir / "index.html",
+            self.docs_dir / "catalog.html",
+            self.docs_dir / "print.html",
+        ]
         pages.extend(sorted((self.docs_dir / "posts").glob("*.html")))
         for page in pages:
             parser = DocumentParser()
@@ -268,6 +282,7 @@ Visible article body.
             for path in [
                 self.docs_dir / "index.html",
                 self.docs_dir / "catalog.html",
+                self.docs_dir / "print.html",
                 *sorted((self.docs_dir / "posts").glob("*.html")),
                 self.docs_dir / "assets" / "site.css",
             ]
@@ -286,6 +301,84 @@ Visible article body.
         self.assertIn("prompt-cult/json-type-definition-RFC-8927", catalog)
         self.assertIn("https://github.com/lua-lunet", catalog)
         self.assertIn('href="index.html"', catalog)
+
+    def test_every_html_page_has_self_canonical_and_open_graph(self):
+        self.copy_repository_articles()
+        self.build.build(self.docs_dir)
+        pages = [
+            self.docs_dir / "index.html",
+            self.docs_dir / "catalog.html",
+            self.docs_dir / "print.html",
+            *sorted((self.docs_dir / "posts").glob("*.html")),
+        ]
+        for page in pages:
+            relative_path = page.relative_to(self.docs_dir).as_posix()
+            canonical = self.build.SITE_URL + relative_path
+            html = page.read_text(encoding="utf-8")
+            self.assertIn(f'<link rel="canonical" href="{canonical}">', html)
+            self.assertIn('<meta name="description" content="', html)
+            self.assertIn('<meta property="og:title" content="', html)
+            self.assertIn('<meta property="og:type" content="', html)
+            self.assertIn(f'<meta property="og:url" content="{canonical}">', html)
+            self.assertIn('<meta property="og:description" content="', html)
+
+    def test_sitemap_lists_all_content_and_print_last(self):
+        self.copy_repository_articles()
+        self.build.build(self.docs_dir)
+        sitemap = self.read_generated("sitemap.xml")
+        locations = re.findall(r"<loc>(.*?)</loc>", sitemap)
+        manifest = self.build.read_manifest(self.docs_dir)
+        expected = [
+            self.build.SITE_URL + "index.html",
+            self.build.SITE_URL + "catalog.html",
+        ]
+        for post in manifest["posts"]:
+            expected.extend(
+                [
+                    self.build.SITE_URL + post["permalink"],
+                    self.build.SITE_URL + post["article"],
+                ]
+            )
+        expected.append(self.build.SITE_URL + "print.html")
+        self.assertEqual(expected, locations)
+
+    def test_llms_lists_whole_site_and_every_source(self):
+        self.copy_repository_articles()
+        self.build.build(self.docs_dir)
+        llms = self.read_generated("llms.txt")
+        self.assertIn(f"({self.build.SITE_URL}print.html)", llms)
+        self.assertIn(f"({self.build.SITE_URL}plain.txt)", llms)
+        manifest = self.build.read_manifest(self.docs_dir)
+        for post in manifest["posts"]:
+            self.assertIn(f"({self.build.SITE_URL}{post['permalink']})", llms)
+            self.assertIn(f"({self.build.SITE_URL}{post['source']})", llms)
+
+    def test_plain_text_contains_every_article_source(self):
+        self.copy_repository_articles()
+        self.build.build(self.docs_dir)
+        plain = self.read_generated("plain.txt")
+        self.assertNotIn("<html", plain.lower())
+        for source in sorted((self.docs_dir / "articles").glob("*.md")):
+            self.assertIn(source.read_text(encoding="utf-8").rstrip(), plain)
+
+    def test_print_page_contains_every_article_without_iframe(self):
+        self.copy_repository_articles()
+        self.build.build(self.docs_dir)
+        print_page = self.read_generated("print.html")
+        self.assertNotIn("<iframe", print_page.lower())
+        for source in sorted((self.docs_dir / "articles").glob("*.md")):
+            expected, _ = self.build.render_markdown(
+                source.read_text(encoding="utf-8")
+            )
+            self.assertIn(expected.strip(), print_page)
+
+    def test_robots_allows_crawling_and_points_to_sitemap(self):
+        self.write_article("alpha.md", "# Alpha\n\nFirst article.\n")
+        self.build.build(self.docs_dir)
+        robots = self.read_generated("robots.txt")
+        self.assertIn("User-agent: *", robots)
+        self.assertIn("Allow: /", robots)
+        self.assertIn(f"Sitemap: {self.build.SITE_URL}sitemap.xml", robots)
 
     def test_stale_generated_pages_are_removed(self):
         self.write_article("alpha.md", "# Alpha\n\nFirst article.\n")
