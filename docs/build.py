@@ -246,7 +246,7 @@ def page_head(title, description, stylesheet, canonical_path, og_type="website")
   </head>"""
 
 
-def render_shell(post, posts, is_home=False, body=""):
+def render_shell(post, posts, is_home=False):
     prefix = "" if is_home else "../"
     home_href = "index.html" if is_home else "../index.html"
     catalog_href = "catalog.html" if is_home else "../catalog.html"
@@ -254,6 +254,7 @@ def render_shell(post, posts, is_home=False, body=""):
     source_href = prefix + post.source
     print_href = prefix + "print.html"
     plain_href = prefix + "plain.txt"
+    iframe_source = post.article if is_home else Path(post.article).name
     document_title = SITE_TITLE if is_home else f"{post.title} — prompt-cult"
     canonical_path = "index.html" if is_home else post.permalink
     og_type = "website" if is_home else "article"
@@ -292,9 +293,7 @@ def render_shell(post, posts, is_home=False, body=""):
         </div>
       </header>
       <div class="reader-frame">
-        <article class="article-body">
-{body}
-        </article>
+        <iframe src="{iframe_source}" title="Read {escape(post.title)}" loading="eager"></iframe>
       </div>
     </main>
   </div>
@@ -553,7 +552,7 @@ def build(docs_dir):
     rendered = [read_post(source, docs_dir) for source in sources]
     posts = [post for post, body in rendered]
     outputs = {
-        Path("index.html"): render_shell(posts[0], posts, is_home=True, body=rendered[0][1]),
+        Path("index.html"): render_shell(posts[0], posts, is_home=True),
         Path("catalog.html"): render_catalog(),
         Path("print.html"): render_print(posts, rendered),
         Path("plain.txt"): render_plain_text(posts, docs_dir),
@@ -563,7 +562,7 @@ def build(docs_dir):
         Path("posts/manifest.json"): render_manifest(posts),
     }
     for index, (post, body) in enumerate(rendered, start=1):
-        outputs[Path(post.permalink)] = render_shell(post, posts, body=body)
+        outputs[Path(post.permalink)] = render_shell(post, posts)
         outputs[Path(post.article)] = render_article(post, index, body)
 
     posts_dir = docs_dir / "posts"

@@ -145,51 +145,7 @@
         </div>
       </header>
       <div class="reader-frame">
-        <article class="article-body">
-<h1>mistral-vibe-ticketing</h1>
-<p><a href="https://github.com/prompt-cult/mistral-vibe-ticketing" rel="noopener noreferrer" target="_blank"><code>mistral-vibe-ticketing</code></a>
-provides a Jira-like experience for opencode agents using a single SQLite
-database.</p>
-<h2>Key Features</h2>
-<ul>
-<li><strong>Immutable Records</strong>: Tickets are immutable records with append-only comment streams.</li>
-<li><strong>Single Source of Truth</strong>: One SQLite database shared by all projects and worktrees.</li>
-<li><strong>Compatible with Mistral Vibe</strong>: Built for the <code>ai.mistral.vibe</code> extensions.</li>
-</ul>
-<h2>Tools</h2>
-<p>Includes: <code>ticket_add</code>, <code>ticket_get</code>, <code>ticket_list</code>, <code>ticket_comment</code>, <code>ticket_status</code>, <code>ticket_rules</code>, <code>ticket_help</code>.</p>
-<h2>Detailed Description</h2>
-<p>Mistral Vibe plugin (Agent Plugins 1.0 + <code>ai.mistral.vibe</code>
-extensions). Registration layer only — the contract is unchanged:</p>
-<ul>
-<li>A ticket is an IMMUTABLE record with an APPEND-ONLY comment stream; STATUS
- is the only field that ever changes. Nothing is ever deleted.</li>
-<li><code>rollout_id</code> IS the session id — one id, no other.</li>
-<li>One tool per action; per-tool JTD schemas; every failure returns
- <code>{code, message, corrected_call}</code> (re-emit verbatim → success).</li>
-<li>The built-in todo list is hot ordering; the ticket store is cold storage.
- The todo mirror hook closes ticket <code>N</code> when todo item <code>N: …</code> closes.</li>
-<li>One SQLite DB outside every repo, shared by all TUIs on all projects and
- worktrees: <code>~/.config/mistral-vibe/mistral-vibe-ticketing/ticket.db</code>
- (override with <code>TICKET_DB_HOME</code>).</li>
-</ul>
-<h2>Tools</h2>
-<p><code>ticketing.ticket_add</code> / <code>ticket_get</code> / <code>ticket_list</code> / <code>ticket_comment</code> /
-<code>ticket_status</code> / <code>ticket_rules</code> / <code>ticket_help</code>. Full contract:
-<code>ticket_help</code>.</p>
-<h2>Install (agent-friendly)</h2>
-<pre><code class="language-sh">./install.sh          # global: ~/.vibe/plugins/ticketing/, then /reload
-# or project scope (trusted folder):
-mkdir -p .vibe/plugins &amp;&amp; cp -R &quot;$(pwd)&quot; .vibe/plugins/ticketing &amp;&amp; /reload
-</code></pre>
-<p>Requires <code>bun</code> on PATH (run <code>command -v bun</code> to prove it before install; the
-imperative is "do not fetch modules at build time" — none are fetched).</p>
-<h2>Test</h2>
-<pre><code class="language-sh">TICKET_DB_HOME=$(mktemp -d .tmp/db-XXXX) bun test server/ticket.test.ts
-</code></pre>
-<p>16 tests: the split-tool contract, per-tool required schemas, the envelope on
-every failure path, the verbatim-re-emit acceptance, the todowrite mirror.</p>
-        </article>
+        <iframe src="mistral-vibe-ticketing-article.html" title="Read mistral-vibe-ticketing" loading="eager"></iframe>
       </div>
     </main>
   </div>

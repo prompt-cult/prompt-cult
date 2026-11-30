@@ -232,8 +232,9 @@ Visible article body.
         self.write_article("beta.md", "# Beta\n\nSecond article.\n")
         self.build.build(self.docs_dir)
         home = self.read_generated("index.html")
-        self.assertIn('<article class="article-body">', home)
-        self.assertNotIn("<iframe", home.lower())
+        parser = DocumentParser()
+        parser.feed(home)
+        self.assertEqual("posts/alpha-article.html", parser.iframes[0]["src"])
         self.assertEqual(1, home.count('aria-current="page"'))
 
         for slug in ("alpha", "beta"):
@@ -241,8 +242,7 @@ Visible article body.
             self.assertIn('href="../index.html"', shell)
             self.assertIn(f'href="{slug}.html"', shell)
             self.assertIn(f'href="../articles/{slug}.md"', shell)
-            self.assertIn('<article class="article-body">', shell)
-            self.assertNotIn("<iframe", shell.lower())
+            self.assertIn(f'src="{slug}-article.html"', shell)
             self.assertEqual(1, shell.count('aria-current="page"'))
 
     def test_editorial_order_is_stable_and_new_posts_are_sorted(self):
