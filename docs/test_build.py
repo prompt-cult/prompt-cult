@@ -193,7 +193,11 @@ print("code-marker")
         ):
             self.assertIn(marker, text)
         self.assertIn("<strong>bold text</strong>", article)
-        self.assertIn('<a href="https://example.com/reference">', article)
+        self.assertIn(
+            '<a href="https://example.com/reference" '
+            'rel="noopener noreferrer" target="_blank">',
+            article,
+        )
         self.assertIn("<table>", article)
 
     def test_frontmatter_is_metadata_not_visible_body(self):
