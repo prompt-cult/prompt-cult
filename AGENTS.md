@@ -28,6 +28,23 @@ The article reader uses an iframe; every external link must therefore carry
 never swallowed by the frame. The generator (`docs/build.py`) does this
 automatically — do not remove it.
 
+## Testing article links (lychee crawl + real-Edge click harness)
+
+Two layers, both required before shipping article changes:
+
+1. **Crawl.** lychee over the generated files and the live site:
+   `GITHUB_TOKEN="$(gh auth token)" lychee --no-progress --include-fragments
+   --max-retries 3 --timeout 15 --files-from <list-of-files>`
+2. **Real click.** A link that resolves 200 can still fail to open. The
+   harness launches the real Edge binary with a throwaway profile, loads the
+   post shell, and performs a trusted CDP click on every external link in
+   the article body, one at a time, judging PASS/FAIL by the tabs that
+   actually opened (browser-level `targetcreated` sees every tab, including
+   ones an extension-based tool cannot report):
+   `node scripts/edge-link-test.js <slug>`
+   (one-off setup: `cd .tmp/edge-cdp && npm i puppeteer-core`; run from the
+   repo root). The profile is disposable and never the user's own.
+
 ## Delegation
 
 Major work items are delegated to subagents, whichever agent tool the work
