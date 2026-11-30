@@ -319,7 +319,7 @@ expand the testing and to contribute code!</p>
 <p>The result is a simple division of labour: the context window is for working;
 the session store is for remembering.</p>
 <h2>Pass by reference, not by prompt dump</h2>
-<p>The design follows the
+<p>The approach is inspired by the
 <a href="https://arxiv.org/abs/2607.20709" rel="noopener noreferrer" target="_blank">NOOA paper</a>: pass historical rollouts by
 reference instead of serialising the whole program state into a prompt.</p>
 <p>An agent gets a bounded preview of past events and can follow references to

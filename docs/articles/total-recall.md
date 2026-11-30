@@ -28,7 +28,7 @@ the session store is for remembering.
 
 ## Pass by reference, not by prompt dump
 
-The design follows the
+The approach is inspired by the
 [NOOA paper](https://arxiv.org/abs/2607.20709): pass historical rollouts by
 reference instead of serialising the whole program state into a prompt.
 
