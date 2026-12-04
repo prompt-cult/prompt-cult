@@ -1,5 +1,9 @@
 # How To Use Teal For Build Tooling
 
+For more prompt-cult guidance, visit the
+[documentation site](https://prompt-cult.github.io/prompt-cult/) or browse the
+[repository](https://github.com/prompt-cult/prompt-cult).
+
 Typed build/test tooling in [Teal](https://github.com/teal-language/tl) instead of
 shell scripts. Teal is a statically-typed dialect of Lua that compiles to plain Lua;
 the `tl` loader compiles `.tl` modules in memory, so `require` works directly with no
@@ -122,7 +126,9 @@ The fix: ask LuaRocks for the paths at runtime, once, then activate the loader.
 -- Resolve the LuaJIT (5.1) rocks tree without a pre-sourced LUA_PATH,
 -- activate the Teal loader, and make sibling modules requirable from any cwd.
 
-local here = arg[0]:match("^(.*)/[^/]*$") or "."
+local source = debug.getinfo(1, "S").source
+if source:sub(1, 1) == "@" then source = source:sub(2) end
+local here = source:match("^(.*)/[^/]*$") or "."
 
 local function lr(which)
    local pipe = io.popen("luarocks --lua-version=5.1 path --lr-" .. which .. " 2>/dev/null")
@@ -156,8 +162,12 @@ Three things matter here:
 - **`tl.loader()`** installs a package searcher so `require("lib.fib")` finds
   `lib/fib.tl` and compiles it in memory. No `tl gen`, no generated `.lua` files
   in the tree.
-- **Resolve paths from `arg[0]`, never the cwd.** Otherwise the script only works
-  when invoked from the project root.
+- **Resolve paths from the file's own source, never the cwd or the caller's
+  `arg[0]`.** A bootstrap loaded with `dofile` inherits the entry point's
+  `arg[0]`, so `arg[0]:match(...)` points at the caller's directory and
+  `require("lib.fib")` searches the wrong tree. `debug.getinfo(1, "S").source`
+  identifies the bootstrap itself; strip a leading `@` before treating it as a
+  filesystem path.
 
 ## 5. The entry point (`tooling/fib.lua`)
 
@@ -165,7 +175,10 @@ Three things matter here:
 #!/usr/bin/env -S luajit
 -- Entry point: `make fib` runs this.
 
-dofile((arg[0]:match("^(.*)/[^/]*$") or ".") .. "/bootstrap.lua")
+local source = debug.getinfo(1, "S").source
+if source:sub(1, 1) == "@" then source = source:sub(2) end
+local here = source:match("^(.*)/[^/]*$") or "."
+dofile(here .. "/bootstrap.lua")
 
 local fib = require("lib.fib")
 
@@ -283,14 +296,162 @@ return socket
 Place it where `tl` searches (alongside your tooling), and `require("socket")` is
 typed. Declare the subset you actually call, not the whole API.
 
+## 10. Repository-validated integration lessons
+
+These patterns were corrected while porting real build/release tooling. They are
+not obvious from the minimal Fibonacci example.
+
+### Install `tl` wherever the bootstrap runs
+
+A QA-only install is insufficient if a release or deployment job executes a thin
+Lua entry point: that entry point loads `tooling/bootstrap.lua`, which requires
+`tl` at runtime. Install the same pinned Teal version in every job that can run
+the entry point, and verify it with `tl --version` before use.
+
+### Resolve the `tl` executable programmatically
+
+A LuaRocks user-tree executable is not guaranteed to be on `PATH` inside xmake or
+another build-system process. `luarocks --lua-version=5.1 path --bin` emits shell
+`export` statements, not a bare directory, so trimming that output and appending
+`tl` does not work. In an xmake task, ask LuaRocks for the installed command path:
+
+```lua
+local rock_show = os.iorunv("luarocks", {"--lua-version=5.1", "show", "tl"})
+local tl_bin = rock_show:match("tl%s+%(([^)]+)%)")
+assert(tl_bin, "tl is not installed for the LuaJIT 5.1 ABI")
+local status = os.execv(tl_bin, {"check", table.unpack(teal_files)}, {try = true})
+assert(status == 0, "tl check failed")
+```
+
+The `Commands:` section of `luarocks show tl` reports the exact wrapper path,
+including the platform-specific executable name. A shell Makefile may still use
+`eval "$(luarocks --lua-version=5.1 path)"`; the distinction is that a shell can
+evaluate exports, while programmatic callers cannot treat them as a path.
+
+### Normalize process status at the boundary
+
+Teal's stdlib models the modern `os.execute` boolean result, but LuaJIT builds may
+return numeric `0` on success. Both forms were observed in the same repository:
+numeric success locally and boolean success on Linux CI. Capture the first return
+value, type it as `any` at the boundary, and normalize explicitly:
+
+```lua
+local function command_ok(status: any): boolean
+   return status == true or status == 0
+end
+
+local status: any = os.execute(command)
+assert(command_ok(status))
+```
+
+Do not pass `os.execute(...)` directly into a one-argument helper: additional
+return values can leak into the helper's varargs.
+
+### Assign multi-return functions before formatting
+
+A final `string.gsub` call expands to both the replaced string and the replacement
+count. As the last argument to `string.format`, that count becomes an extra
+argument and Teal rejects the call:
+
+```lua
+local label = mode:gsub("^stage%-", "")
+print(string.format("staged %d %s assets", #manifest, label))
+```
+
+When substituting arbitrary text, use a function replacement so `%` characters in
+the replacement are not interpreted as `gsub` escapes:
+
+```lua
+local rendered = template:gsub("@RELEASE_TAG@", function() return tag end)
+```
+
+### Keep fatal helpers and numeric conversions explicit
+
+Teal 0.24.8 has no `never` return type. A fatal helper that calls `os.exit(1)` can
+be declared as returning `any`, but callers with concrete return types still need
+an explicit unreachable return after the fatal call. Likewise, `tonumber`
+produces a `number`; use `math.floor` when an API requires an `integer`.
+
+### Anchor repository scratch space to source
+
+Do not build scratch paths from the current working directory. Resolve the
+module's own source path and derive the repository-local gitignored scratch
+directory from the known layout, so the tool behaves the same from the project
+root, a subdirectory, or CI.
+
+### Treat test-framework globals as a typed boundary
+
+Teal models `_G` as a closed record, so framework globals such as `_G.describe`
+and `_G.it` are invalid keys. Do not shadow Lua's built-in `assert` with busted's
+assertion table. A minimal boundary that passed Teal 0.24.8 and all 13 repository
+specs exports `M.run(busted: Busted)` from the `.tl` module and lets a thin Lua
+wrapper inject only the callbacks and assertions actually used:
+
+```lua
+local record AssertionSet
+   equal: function(any, ...:any)
+end
+
+local record Check
+   are: AssertionSet
+   are_not: AssertionSet
+   is_true: function(any)
+end
+
+local record Busted
+   describe: function(string, function())
+   it: function(string, function())
+   assert: Check
+end
+
+local record M
+   run: function(Busted)
+end
+
+function M.run(busted: Busted)
+   local describe = busted.describe
+   local it = busted.it
+   local check = busted.assert
+   describe("example", function()
+      it("uses the injected assertion boundary", function()
+         check.is_true(true)
+      end)
+   end)
+end
+
+return M
+```
+
+After the section 4 bootstrap has activated `tl.loader()`, the thin Lua wrapper
+only injects busted's globals:
+
+```lua
+local spec = require("lib.release_assets_spec")
+spec.run({ describe = describe, it = it, assert = assert })
+```
+
+An earlier attempt to model framework globals through `_G` plus a larger custom
+assertion record crashed `tl check`. Keep the boundary limited to the callbacks
+and assertion methods used by the spec; do not copy the whole framework API or
+spread untyped `any` values through the test logic.
+
 ## Gotchas
 
 - **Wrong ABI tree.** Always pass `--lua-version=5.1` for LuaJIT. Omitting it
   installs into the system Lua tree and `require("tl")` fails at runtime.
 - **`-S` is an `env` flag.** Not a `luajit` flag.
 - **`os.execute` return values differ.** Lua 5.1 returns a numeric exit status;
-  5.2+ returns a boolean. Teal's stdlib types assume the modern signature, so
-  compare against `true` and let the type checker keep you honest.
+  5.2+ returns a boolean, and LuaJIT builds may return either. Teal's stdlib
+  types assume the modern signature, so capture the result as `any` and accept
+  both `true` and numeric `0` as success.
+- **`path --bin` is shell output.** It emits `export` statements. Use
+  `luarocks --lua-version=5.1 show tl` when calling `tl` programmatically.
+- **Multiple returns leak into final arguments.** Assign `string.gsub` and
+  `string.match` results to locals before passing them to fixed-arity helpers.
+- **`gsub` replacements interpret `%`.** Use a function replacement for
+  arbitrary text.
+- **`arg[0]` identifies the caller, not a `dofile`-loaded file.** Use
+  `debug.getinfo(1, "S").source` for bootstrap and wrapper paths.
 - **`.d.tl` files declare, never implement.** They carry no runtime code.
 - **Don't wrap trivial commands.** A plain `psql -f schema.sql` in a Makefile is
   fine as-is. Port to Teal when there is real logic — branching, parsing, data
