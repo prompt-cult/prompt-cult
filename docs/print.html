@@ -29,6 +29,8 @@
         <li><a href="#lua-lunet-paxe-core-week">Week note: lua-lunet/paxe-core</a></li>
         <li><a href="#lua-lunet-lunet-corfu-week">Week note: lua-lunet/lunet-corfu</a></li>
         <li><a href="#lua-lunet-tbio-core-week">Week note: lua-lunet/tbio-core</a></li>
+        <li><a href="#gh-actions-monitor-cn">不要再盲目等待 GitHub Actions</a></li>
+        <li><a href="#gh-actions-monitor">Stop waiting blind on GitHub Actions</a></li>
         <li><a href="#mistral-vibe-ticketing">mistral-vibe-ticketing</a></li>
         <li><a href="#pi-ticketing">pi-ticketing</a></li>
         <li><a href="#total-recall">total-recall gives your agents long-term memory they can query</a></li>
@@ -183,6 +185,277 @@ strings. The native build target now reads the cargo target arch for its
 CPU feature set — the vendored checksum's comptime assert needs both aes
 and avx on x86_64, so a native amd64 build carries baseline plus aes plus
 avx, where baseline plus aes alone left the assert unreachable.</p>
+      </div>
+    </section>
+    <section class="print-article" id="gh-actions-monitor-cn">
+      <div class="article-body">
+<h1>不要再盲目等待 GitHub Actions</h1>
+<p><a href="https://github.com/prompt-cult/gh-action-monitor" rel="noopener noreferrer" target="_blank"><code>gh-actions-monitor</code></a> 是一个小型轮询工具，适用于需要获取 GitHub Actions 运行或 PR 检查最新状态、又不愿信任 <code>gh --watch</code> 的代理。仓库：
+<a href="https://github.com/prompt-cult/gh-action-monitor" rel="noopener noreferrer" target="_blank"><code>prompt-cult/gh-action-monitor</code></a>。
+0.2.3 版本新增了安全的全局日志 opt-in，每次调用都会生成唯一文件。</p>
+<h2>故障模式</h2>
+<p><code>gh watch</code> 在终端里看起来合理，但在代理式 harness 中仍可能出错。长时间盲目睡眠会掩盖状态变化。刷新终于到来时，结果可能已经过期，harness 可能已接近自己的超时，而代理在等待期间没有获得任何有用信息。最坏的情况是，运行早已失败，但会话仍在睡眠。</p>
+<p>包装脚本正是为了防止这种工作停滞。它以较短间隔轮询最新的 <code>gh</code> 状态，并在被监控的运行或检查完成后立即返回。Lua 实现仍是规范版本；POSIX <code>sh</code> 包装脚本只增加运行时检测和可选的进程控制。</p>
+<h2>基本用法</h2>
+<p>监控单个运行：</p>
+<pre><code class="language-sh">gh-actions-monitor run RUN_ID \
+  --repo OWNER/REPO \
+  --interval 15 \
+  --soft-deadline 480 \
+  --timeout 1200
+</code></pre>
+<p>监控 PR 上的所有检查，并在失败时立即返回：</p>
+<pre><code class="language-sh">gh-actions-monitor pr-checks PR_NUMBER \
+  --repo OWNER/REPO \
+  --interval 15 \
+  --soft-deadline 480 \
+  --timeout 1200 \
+  --fail-fast
+</code></pre>
+<p>重要选项：</p>
+<ul>
+<li><code>--interval</code> 控制请求最新状态的频率。</li>
+<li><code>--soft-deadline</code> 在运行看起来异常卡住时强制重新检查。</li>
+<li><code>--timeout</code> 限制监控器自身的等待时间。</li>
+<li><code>--fail-fast</code> 在 PR 检查失败时立即返回。</li>
+<li>需要更详细的交接信息时可以使用 <code>--verbose</code>。</li>
+</ul>
+<p>退出码保持稳定：<code>0</code> 成功，<code>2</code> 被监控对象失败，<code>3</code> 软截止时间，<code>4</code> 硬超时，<code>5</code> 工具或 <code>gh</code> 错误。</p>
+<h2>可选的包装脚本控制</h2>
+<p>包装脚本具有直接 <code>exec</code> 快速路径。未设置可选环境控制时，它不会调用 <code>timeout</code>、<code>gtimeout</code>、<code>tee</code> 或 <code>mktemp</code>。</p>
+<h3>外部超时</h3>
+<p><code>GH_ACTIONS_MONITOR_TIMEOUT</code> 限制整个 Lua 进程，包括卡住的 <code>gh</code> 子进程。它独立于工具自身的 <code>--timeout</code> 选项：</p>
+<pre><code class="language-sh">GH_ACTIONS_MONITOR_TIMEOUT=1200 \
+  gh-actions-monitor run RUN_ID --repo OWNER/REPO
+</code></pre>
+<p>所选的 <code>timeout</code> 或 <code>gtimeout</code> 状态会原样传递；GNU 风格超时命令通常用 <code>124</code> 表示超时。</p>
+<h3>每次运行的唯一日志</h3>
+<p><code>GH_ACTIONS_MONITOR_LOG_DIR</code> 是安全的全局 opt-in。包装脚本会创建目录，并使用 <code>mktemp</code> 为每次调用分配唯一文件，因此并发运行不会共用写入者：</p>
+<pre><code class="language-sh">GH_ACTIONS_MONITOR_LOG_DIR=.tmp/logs/gh-actions-monitor \
+  gh-actions-monitor run RUN_ID --repo OWNER/REPO --timeout 1200
+</code></pre>
+<p><code>GH_ACTIONS_MONITOR_LOG</code> 仍是显式的单命令覆盖选项，并且优先于目录：</p>
+<pre><code class="language-sh">GH_ACTIONS_MONITOR_LOG=.tmp/logs/monitor_00.txt \
+  gh-actions-monitor run RUN_ID --repo OWNER/REPO
+</code></pre>
+<p>内置日志会通过 <code>tee</code> 合并 stdout/stderr，同时保留 Lua 工具的退出状态。</p>
+<h2>依赖与渐进式披露</h2>
+<p>必需：</p>
+<ul>
+<li><code>gh</code></li>
+<li><code>jq</code></li>
+<li>LuaJIT，或面向 Lua 5.1 API 的 <code>lua</code></li>
+</ul>
+<p>可选：</p>
+<ul>
+<li><code>timeout</code> 或 <code>gtimeout</code>，仅与 <code>GH_ACTIONS_MONITOR_TIMEOUT</code> 一起使用</li>
+<li><code>tee</code>，与任一日志变量一起使用</li>
+<li><code>mktemp</code>，在未设置显式日志文件时与 <code>GH_ACTIONS_MONITOR_LOG_DIR</code> 一起使用</li>
+<li><code>actionlint</code>，用于验证工作流</li>
+<li><code>shellcheck</code>，用于检查包装脚本</li>
+</ul>
+<p>macOS 上可能没有 <code>timeout</code>。Coreutils 提供 <code>gtimeout</code>，也可能通过 <code>libexec/gnubin</code> 暴露 <code>timeout</code>。请使用 <code>command -v timeout</code> 和 <code>command -v gtimeout</code> 检查；安装任何内容前必须先请求批准。</p>
+<p>启用全局默认值之前，请使用 <code>command -v</code> 检查可用性，说明外部超时可能终止合法的长运行、日志可能包含仓库或运行元数据，并在编辑 shell 配置前请求批准。获得批准后，以下 zsh 行会启用包装脚本、30 分钟外部超时和私有逐次调用日志：</p>
+<pre><code class="language-zsh">export PATH=&quot;$HOME/.config/opencode/skills/gh-actions-monitor/gh-actions-monitor:$PATH&quot;
+export GH_ACTIONS_MONITOR_TIMEOUT=1800
+export GH_ACTIONS_MONITOR_LOG_DIR=&quot;$HOME/.local/state/gh-actions-monitor&quot;
+</code></pre>
+<h2>经过验证的运维纪律</h2>
+<p>包装脚本解决了等待问题，但周围的代理纪律仍然重要。</p>
+<h3>检查新运行前先暂停</h3>
+<p>GitHub 需要一点时间来注册 push 或 PR 事件。不要立即把空的运行列表判定为失败。先进行短暂且有界的等待，然后再查询：</p>
+<pre><code class="language-sh">sleep 5
+timeout 15 gh run list --repo OWNER/REPO --branch BRANCH --limit 4
+</code></pre>
+<h3>使用稳定的作业 ID</h3>
+<p>进行定向重跑和失败检查时，请使用作业的稳定 <code>databaseId</code>，不要使用浏览器 URL 中的编号：</p>
+<pre><code class="language-sh">timeout 30 gh run view RUN_ID --repo OWNER/REPO --json jobs \
+  --jq '.jobs[] | {name, databaseId, conclusion, url}'
+</code></pre>
+<pre><code class="language-sh">gh run rerun RUN_ID --repo OWNER/REPO --job DATABASE_ID
+</code></pre>
+<h3>优先使用一个阻塞监控器</h3>
+<p>不要用反复手动轮询取代监控器。不要为了加快迭代而取消活动运行。等待其完成，然后仅在适当时重跑失败或已取消的作业。</p>
+<h3>保持日志完整且可归因</h3>
+<p>将日志写入已加入 gitignore 的 <code>.tmp/</code> 目录。每条命令使用一个编号 clobber 文件，或让 <code>GH_ACTIONS_MONITOR_LOG_DIR</code> 分配唯一文件。不要让两个写入者共用一个文件。</p>
+<p>不要在实时日志上使用 <code>head</code> 或 <code>tail</code> 猜测发生了什么。请读取完整的捕获文件，或对 tee 保存的文件执行 grep，查找相关运行、作业或错误。在交接中记录运行 ID、head SHA 和确切日志路径。</p>
+<p>使用手动 <code>tee</code> 管道时，请启用 <code>pipefail</code>，防止 <code>tee</code> 掩盖监控器的退出状态：</p>
+<pre><code class="language-zsh">setopt pipefail
+gh-actions-monitor run RUN_ID --repo OWNER/REPO --timeout 1200 2&gt;&amp;1 \
+  | tee .tmp/logs/monitor_00.txt
+</code></pre>
+<pre><code class="language-bash">set -o pipefail
+gh-actions-monitor run RUN_ID --repo OWNER/REPO --timeout 1200 2&gt;&amp;1 \
+  | tee .tmp/logs/monitor_00.txt
+</code></pre>
+<h3>推送前验证工作流</h3>
+<p>使用 <code>actionlint</code>，并显式声明有意的例外：</p>
+<pre><code class="language-sh">actionlint \
+  -ignore 'label &quot;custom-runner-[^&quot;]+&quot; is unknown' \
+  -ignore 'SC2046' \
+  -ignore 'SC2086' \
+  .github/workflows/build.yml
+</code></pre>
+<p>将 Build 和 Pages 等不同名称的工作流视为独立验证通道，而不是重复构建。</p>
+<h2>原始 Lua 逃生通道</h2>
+<p>包装脚本是可选的。要绕过运行时检测和包装脚本控制，请直接调用规范工具：</p>
+<pre><code class="language-sh">luajit gh-actions-monitor/gh-actions-monitor.lua run RUN_ID --repo OWNER/REPO
+</code></pre>
+<p>运维目标很简单：永远不要让 CI 等待变成盲目睡眠，也永远不要让管道掩盖重要的状态。</p>
+      </div>
+    </section>
+    <section class="print-article" id="gh-actions-monitor">
+      <div class="article-body">
+<h1>Stop waiting blind on GitHub Actions</h1>
+<p><a href="https://github.com/prompt-cult/gh-action-monitor" rel="noopener noreferrer" target="_blank"><code>gh-actions-monitor</code></a> is a
+small polling tool for agents that need fresh GitHub Actions run or PR-check
+state without trusting <code>gh --watch</code>. Repository:
+<a href="https://github.com/prompt-cult/gh-action-monitor" rel="noopener noreferrer" target="_blank"><code>prompt-cult/gh-action-monitor</code></a>.
+Version 0.2.3 adds a safe global logging opt-in with a unique file for every
+invocation.</p>
+<h2>The failure mode</h2>
+<p><code>gh watch</code> can look sensible in a terminal and still be wrong for an agentic
+harness. A long blind sleep hides state transitions. When the refresh finally
+arrives, the answer may be stale, the harness may already be near its own
+timeout, and the agent has learned nothing useful while waiting. In the worst
+case the run failed minutes ago, but the session is still asleep.</p>
+<p>The wrapper exists to prevent that stalled work. It polls fresh <code>gh</code> state on
+a short interval and returns as soon as the monitored run or checks settle.
+The Lua implementation remains canonical; the POSIX <code>sh</code> wrapper only adds
+runtime detection and optional process controls.</p>
+<h2>Basic use</h2>
+<p>Watch one run:</p>
+<pre><code class="language-sh">gh-actions-monitor run RUN_ID \
+  --repo OWNER/REPO \
+  --interval 15 \
+  --soft-deadline 480 \
+  --timeout 1200
+</code></pre>
+<p>Watch all checks on a pull request and stop early on a failure:</p>
+<pre><code class="language-sh">gh-actions-monitor pr-checks PR_NUMBER \
+  --repo OWNER/REPO \
+  --interval 15 \
+  --soft-deadline 480 \
+  --timeout 1200 \
+  --fail-fast
+</code></pre>
+<p>The important options:</p>
+<ul>
+<li><code>--interval</code> controls how often fresh state is requested.</li>
+<li><code>--soft-deadline</code> forces a re-check when a run looks suspiciously stuck.</li>
+<li><code>--timeout</code> bounds the monitor's own wait.</li>
+<li><code>--fail-fast</code> returns as soon as a PR check fails.</li>
+<li><code>--verbose</code> is available when a handover needs more detail.</li>
+</ul>
+<p>Exit codes are stable: <code>0</code> success, <code>2</code> monitored failure, <code>3</code> soft deadline,
+<code>4</code> hard timeout, and <code>5</code> tool or <code>gh</code> error.</p>
+<h2>Optional wrapper controls</h2>
+<p>The wrapper has a direct <code>exec</code> fast path. When no optional environment control
+is set, it does not invoke <code>timeout</code>, <code>gtimeout</code>, <code>tee</code>, or <code>mktemp</code>.</p>
+<h3>External timeout</h3>
+<p><code>GH_ACTIONS_MONITOR_TIMEOUT</code> bounds the complete Lua process, including a
+hung <code>gh</code> child. It is independent of the tool's <code>--timeout</code> option:</p>
+<pre><code class="language-sh">GH_ACTIONS_MONITOR_TIMEOUT=1200 \
+  gh-actions-monitor run RUN_ID --repo OWNER/REPO
+</code></pre>
+<p>The selected <code>timeout</code> or <code>gtimeout</code> status is passed through unchanged;
+GNU-style timeout commands commonly return <code>124</code> on expiry.</p>
+<h3>Unique per-run logs</h3>
+<p><code>GH_ACTIONS_MONITOR_LOG_DIR</code> is the safe global opt-in. The wrapper creates the
+directory and uses <code>mktemp</code> to allocate a unique file for each invocation, so
+concurrent runs never share a writer:</p>
+<pre><code class="language-sh">GH_ACTIONS_MONITOR_LOG_DIR=.tmp/logs/gh-actions-monitor \
+  gh-actions-monitor run RUN_ID --repo OWNER/REPO --timeout 1200
+</code></pre>
+<p><code>GH_ACTIONS_MONITOR_LOG</code> remains the explicit per-command override and takes
+precedence over the directory:</p>
+<pre><code class="language-sh">GH_ACTIONS_MONITOR_LOG=.tmp/logs/monitor_00.txt \
+  gh-actions-monitor run RUN_ID --repo OWNER/REPO
+</code></pre>
+<p>Built-in logging tees combined stdout/stderr while preserving the Lua tool's
+exit status.</p>
+<h2>Dependencies and progressive disclosure</h2>
+<p>Required:</p>
+<ul>
+<li><code>gh</code></li>
+<li><code>jq</code></li>
+<li>LuaJIT, or <code>lua</code> for the Lua 5.1 API</li>
+</ul>
+<p>Optional:</p>
+<ul>
+<li><code>timeout</code> or <code>gtimeout</code>, only with <code>GH_ACTIONS_MONITOR_TIMEOUT</code></li>
+<li><code>tee</code>, with either logging variable</li>
+<li><code>mktemp</code>, with <code>GH_ACTIONS_MONITOR_LOG_DIR</code> when no explicit log file is set</li>
+<li><code>actionlint</code>, for workflow validation</li>
+<li><code>shellcheck</code>, for wrapper linting</li>
+</ul>
+<p><code>timeout</code> may be absent on macOS. Coreutils provides <code>gtimeout</code> and may expose
+<code>timeout</code> through <code>libexec/gnubin</code>. Check with <code>command -v timeout</code> and
+<code>command -v gtimeout</code>; ask before installing anything.</p>
+<p>Before enabling global defaults, check availability with <code>command -v</code>, explain
+that an external timeout can terminate a legitimately long run and that logs
+may contain repository or run metadata, and ask before editing a shell profile.
+After approval, these zsh lines enable the wrapper, a 30-minute external
+timeout, and private per-invocation logs:</p>
+<pre><code class="language-zsh">export PATH=&quot;$HOME/.config/opencode/skills/gh-actions-monitor/gh-actions-monitor:$PATH&quot;
+export GH_ACTIONS_MONITOR_TIMEOUT=1800
+export GH_ACTIONS_MONITOR_LOG_DIR=&quot;$HOME/.local/state/gh-actions-monitor&quot;
+</code></pre>
+<h2>Proven operating discipline</h2>
+<p>The wrapper fixes the wait, but the surrounding agent discipline still
+matters.</p>
+<h3>Pause before inspecting a fresh run</h3>
+<p>GitHub needs a moment to register a push or PR event. Do not immediately assume
+that an empty run list means failure. Use a short bounded pause, then query:</p>
+<pre><code class="language-sh">sleep 5
+timeout 15 gh run list --repo OWNER/REPO --branch BRANCH --limit 4
+</code></pre>
+<h3>Use stable job IDs</h3>
+<p>For targeted reruns and failure inspection, use the job's stable <code>databaseId</code>,
+not the number from a browser URL:</p>
+<pre><code class="language-sh">timeout 30 gh run view RUN_ID --repo OWNER/REPO --json jobs \
+  --jq '.jobs[] | {name, databaseId, conclusion, url}'
+</code></pre>
+<pre><code class="language-sh">gh run rerun RUN_ID --repo OWNER/REPO --job DATABASE_ID
+</code></pre>
+<h3>Prefer one blocking monitor</h3>
+<p>Do not replace the monitor with repeated manual polling. Do not cancel an
+active run just to accelerate iteration. Wait for it to settle, then rerun only
+failed or cancelled jobs when appropriate.</p>
+<h3>Keep logs complete and attributable</h3>
+<p>Write logs under the gitignored <code>.tmp/</code> directory. Use one numbered clobber
+file per command, or let <code>GH_ACTIONS_MONITOR_LOG_DIR</code> allocate the unique file.
+Never give one file two writers.</p>
+<p>Do not use <code>head</code> or <code>tail</code> on a live log to guess what happened. Read the
+whole captured file, or grep the tee'd file for the relevant run, job, or
+error. Record the run ID, head SHA, and exact log path in the handover.</p>
+<p>When using a manual <code>tee</code> pipeline, enable <code>pipefail</code> so <code>tee</code> cannot mask the
+monitor's exit status:</p>
+<pre><code class="language-zsh">setopt pipefail
+gh-actions-monitor run RUN_ID --repo OWNER/REPO --timeout 1200 2&gt;&amp;1 \
+  | tee .tmp/logs/monitor_00.txt
+</code></pre>
+<pre><code class="language-bash">set -o pipefail
+gh-actions-monitor run RUN_ID --repo OWNER/REPO --timeout 1200 2&gt;&amp;1 \
+  | tee .tmp/logs/monitor_00.txt
+</code></pre>
+<h3>Validate workflows before pushing</h3>
+<p>Use <code>actionlint</code> and make intentional exceptions explicit:</p>
+<pre><code class="language-sh">actionlint \
+  -ignore 'label &quot;custom-runner-[^&quot;]+&quot; is unknown' \
+  -ignore 'SC2046' \
+  -ignore 'SC2086' \
+  .github/workflows/build.yml
+</code></pre>
+<p>Treat separately named workflows such as Build and Pages as separate
+validation lanes, not duplicate builds.</p>
+<h2>Raw Lua escape hatch</h2>
+<p>The wrapper is optional. Bypass runtime detection and wrapper controls by
+invoking the canonical tool directly:</p>
+<pre><code class="language-sh">luajit gh-actions-monitor/gh-actions-monitor.lua run RUN_ID --repo OWNER/REPO
+</code></pre>
+<p>The operational goal is simple: never let a CI wait become a blind sleep, and
+never let a pipeline hide the status that matters.</p>
       </div>
     </section>
     <section class="print-article" id="mistral-vibe-ticketing">

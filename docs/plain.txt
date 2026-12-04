@@ -174,6 +174,419 @@ and avx on x86_64, so a native amd64 build carries baseline plus aes plus
 avx, where baseline plus aes alone left the assert unreachable.
 
 ------------------------------------------------------------------------
+Source: https://prompt-cult.github.io/prompt-cult/articles/gh-actions-monitor-cn.md
+
+---
+title: 不要再盲目等待 GitHub Actions
+description: gh watch 为什么会让代理式 harness 停滞，以及 gh-actions-monitor 如何恢复有界、可观察的 CI 轮询。
+date: 2026-12-04
+slug: gh-actions-monitor-cn
+---
+
+# 不要再盲目等待 GitHub Actions
+
+[`gh-actions-monitor`](https://github.com/prompt-cult/gh-action-monitor) 是一个小型轮询工具，适用于需要获取 GitHub Actions 运行或 PR 检查最新状态、又不愿信任 `gh --watch` 的代理。仓库：
+[`prompt-cult/gh-action-monitor`](https://github.com/prompt-cult/gh-action-monitor)。
+0.2.3 版本新增了安全的全局日志 opt-in，每次调用都会生成唯一文件。
+
+## 故障模式
+
+`gh watch` 在终端里看起来合理，但在代理式 harness 中仍可能出错。长时间盲目睡眠会掩盖状态变化。刷新终于到来时，结果可能已经过期，harness 可能已接近自己的超时，而代理在等待期间没有获得任何有用信息。最坏的情况是，运行早已失败，但会话仍在睡眠。
+
+包装脚本正是为了防止这种工作停滞。它以较短间隔轮询最新的 `gh` 状态，并在被监控的运行或检查完成后立即返回。Lua 实现仍是规范版本；POSIX `sh` 包装脚本只增加运行时检测和可选的进程控制。
+
+## 基本用法
+
+监控单个运行：
+
+```sh
+gh-actions-monitor run RUN_ID \
+  --repo OWNER/REPO \
+  --interval 15 \
+  --soft-deadline 480 \
+  --timeout 1200
+```
+
+监控 PR 上的所有检查，并在失败时立即返回：
+
+```sh
+gh-actions-monitor pr-checks PR_NUMBER \
+  --repo OWNER/REPO \
+  --interval 15 \
+  --soft-deadline 480 \
+  --timeout 1200 \
+  --fail-fast
+```
+
+重要选项：
+
+- `--interval` 控制请求最新状态的频率。
+- `--soft-deadline` 在运行看起来异常卡住时强制重新检查。
+- `--timeout` 限制监控器自身的等待时间。
+- `--fail-fast` 在 PR 检查失败时立即返回。
+- 需要更详细的交接信息时可以使用 `--verbose`。
+
+退出码保持稳定：`0` 成功，`2` 被监控对象失败，`3` 软截止时间，`4` 硬超时，`5` 工具或 `gh` 错误。
+
+## 可选的包装脚本控制
+
+包装脚本具有直接 `exec` 快速路径。未设置可选环境控制时，它不会调用 `timeout`、`gtimeout`、`tee` 或 `mktemp`。
+
+### 外部超时
+
+`GH_ACTIONS_MONITOR_TIMEOUT` 限制整个 Lua 进程，包括卡住的 `gh` 子进程。它独立于工具自身的 `--timeout` 选项：
+
+```sh
+GH_ACTIONS_MONITOR_TIMEOUT=1200 \
+  gh-actions-monitor run RUN_ID --repo OWNER/REPO
+```
+
+所选的 `timeout` 或 `gtimeout` 状态会原样传递；GNU 风格超时命令通常用 `124` 表示超时。
+
+### 每次运行的唯一日志
+
+`GH_ACTIONS_MONITOR_LOG_DIR` 是安全的全局 opt-in。包装脚本会创建目录，并使用 `mktemp` 为每次调用分配唯一文件，因此并发运行不会共用写入者：
+
+```sh
+GH_ACTIONS_MONITOR_LOG_DIR=.tmp/logs/gh-actions-monitor \
+  gh-actions-monitor run RUN_ID --repo OWNER/REPO --timeout 1200
+```
+
+`GH_ACTIONS_MONITOR_LOG` 仍是显式的单命令覆盖选项，并且优先于目录：
+
+```sh
+GH_ACTIONS_MONITOR_LOG=.tmp/logs/monitor_00.txt \
+  gh-actions-monitor run RUN_ID --repo OWNER/REPO
+```
+
+内置日志会通过 `tee` 合并 stdout/stderr，同时保留 Lua 工具的退出状态。
+
+## 依赖与渐进式披露
+
+必需：
+
+- `gh`
+- `jq`
+- LuaJIT，或面向 Lua 5.1 API 的 `lua`
+
+可选：
+
+- `timeout` 或 `gtimeout`，仅与 `GH_ACTIONS_MONITOR_TIMEOUT` 一起使用
+- `tee`，与任一日志变量一起使用
+- `mktemp`，在未设置显式日志文件时与 `GH_ACTIONS_MONITOR_LOG_DIR` 一起使用
+- `actionlint`，用于验证工作流
+- `shellcheck`，用于检查包装脚本
+
+macOS 上可能没有 `timeout`。Coreutils 提供 `gtimeout`，也可能通过 `libexec/gnubin` 暴露 `timeout`。请使用 `command -v timeout` 和 `command -v gtimeout` 检查；安装任何内容前必须先请求批准。
+
+启用全局默认值之前，请使用 `command -v` 检查可用性，说明外部超时可能终止合法的长运行、日志可能包含仓库或运行元数据，并在编辑 shell 配置前请求批准。获得批准后，以下 zsh 行会启用包装脚本、30 分钟外部超时和私有逐次调用日志：
+
+```zsh
+export PATH="$HOME/.config/opencode/skills/gh-actions-monitor/gh-actions-monitor:$PATH"
+export GH_ACTIONS_MONITOR_TIMEOUT=1800
+export GH_ACTIONS_MONITOR_LOG_DIR="$HOME/.local/state/gh-actions-monitor"
+```
+
+## 经过验证的运维纪律
+
+包装脚本解决了等待问题，但周围的代理纪律仍然重要。
+
+### 检查新运行前先暂停
+
+GitHub 需要一点时间来注册 push 或 PR 事件。不要立即把空的运行列表判定为失败。先进行短暂且有界的等待，然后再查询：
+
+```sh
+sleep 5
+timeout 15 gh run list --repo OWNER/REPO --branch BRANCH --limit 4
+```
+
+### 使用稳定的作业 ID
+
+进行定向重跑和失败检查时，请使用作业的稳定 `databaseId`，不要使用浏览器 URL 中的编号：
+
+```sh
+timeout 30 gh run view RUN_ID --repo OWNER/REPO --json jobs \
+  --jq '.jobs[] | {name, databaseId, conclusion, url}'
+```
+
+```sh
+gh run rerun RUN_ID --repo OWNER/REPO --job DATABASE_ID
+```
+
+### 优先使用一个阻塞监控器
+
+不要用反复手动轮询取代监控器。不要为了加快迭代而取消活动运行。等待其完成，然后仅在适当时重跑失败或已取消的作业。
+
+### 保持日志完整且可归因
+
+将日志写入已加入 gitignore 的 `.tmp/` 目录。每条命令使用一个编号 clobber 文件，或让 `GH_ACTIONS_MONITOR_LOG_DIR` 分配唯一文件。不要让两个写入者共用一个文件。
+
+不要在实时日志上使用 `head` 或 `tail` 猜测发生了什么。请读取完整的捕获文件，或对 tee 保存的文件执行 grep，查找相关运行、作业或错误。在交接中记录运行 ID、head SHA 和确切日志路径。
+
+使用手动 `tee` 管道时，请启用 `pipefail`，防止 `tee` 掩盖监控器的退出状态：
+
+```zsh
+setopt pipefail
+gh-actions-monitor run RUN_ID --repo OWNER/REPO --timeout 1200 2>&1 \
+  | tee .tmp/logs/monitor_00.txt
+```
+
+```bash
+set -o pipefail
+gh-actions-monitor run RUN_ID --repo OWNER/REPO --timeout 1200 2>&1 \
+  | tee .tmp/logs/monitor_00.txt
+```
+
+### 推送前验证工作流
+
+使用 `actionlint`，并显式声明有意的例外：
+
+```sh
+actionlint \
+  -ignore 'label "custom-runner-[^"]+" is unknown' \
+  -ignore 'SC2046' \
+  -ignore 'SC2086' \
+  .github/workflows/build.yml
+```
+
+将 Build 和 Pages 等不同名称的工作流视为独立验证通道，而不是重复构建。
+
+## 原始 Lua 逃生通道
+
+包装脚本是可选的。要绕过运行时检测和包装脚本控制，请直接调用规范工具：
+
+```sh
+luajit gh-actions-monitor/gh-actions-monitor.lua run RUN_ID --repo OWNER/REPO
+```
+
+运维目标很简单：永远不要让 CI 等待变成盲目睡眠，也永远不要让管道掩盖重要的状态。
+
+------------------------------------------------------------------------
+Source: https://prompt-cult.github.io/prompt-cult/articles/gh-actions-monitor.md
+
+---
+title: Stop waiting blind on GitHub Actions
+description: Why gh watch stalls agentic harnesses and how gh-actions-monitor restores bounded, observable CI polling.
+date: 2026-12-04
+slug: gh-actions-monitor
+---
+
+# Stop waiting blind on GitHub Actions
+
+[`gh-actions-monitor`](https://github.com/prompt-cult/gh-action-monitor) is a
+small polling tool for agents that need fresh GitHub Actions run or PR-check
+state without trusting `gh --watch`. Repository:
+[`prompt-cult/gh-action-monitor`](https://github.com/prompt-cult/gh-action-monitor).
+Version 0.2.3 adds a safe global logging opt-in with a unique file for every
+invocation.
+
+## The failure mode
+
+`gh watch` can look sensible in a terminal and still be wrong for an agentic
+harness. A long blind sleep hides state transitions. When the refresh finally
+arrives, the answer may be stale, the harness may already be near its own
+timeout, and the agent has learned nothing useful while waiting. In the worst
+case the run failed minutes ago, but the session is still asleep.
+
+The wrapper exists to prevent that stalled work. It polls fresh `gh` state on
+a short interval and returns as soon as the monitored run or checks settle.
+The Lua implementation remains canonical; the POSIX `sh` wrapper only adds
+runtime detection and optional process controls.
+
+## Basic use
+
+Watch one run:
+
+```sh
+gh-actions-monitor run RUN_ID \
+  --repo OWNER/REPO \
+  --interval 15 \
+  --soft-deadline 480 \
+  --timeout 1200
+```
+
+Watch all checks on a pull request and stop early on a failure:
+
+```sh
+gh-actions-monitor pr-checks PR_NUMBER \
+  --repo OWNER/REPO \
+  --interval 15 \
+  --soft-deadline 480 \
+  --timeout 1200 \
+  --fail-fast
+```
+
+The important options:
+
+- `--interval` controls how often fresh state is requested.
+- `--soft-deadline` forces a re-check when a run looks suspiciously stuck.
+- `--timeout` bounds the monitor's own wait.
+- `--fail-fast` returns as soon as a PR check fails.
+- `--verbose` is available when a handover needs more detail.
+
+Exit codes are stable: `0` success, `2` monitored failure, `3` soft deadline,
+`4` hard timeout, and `5` tool or `gh` error.
+
+## Optional wrapper controls
+
+The wrapper has a direct `exec` fast path. When no optional environment control
+is set, it does not invoke `timeout`, `gtimeout`, `tee`, or `mktemp`.
+
+### External timeout
+
+`GH_ACTIONS_MONITOR_TIMEOUT` bounds the complete Lua process, including a
+hung `gh` child. It is independent of the tool's `--timeout` option:
+
+```sh
+GH_ACTIONS_MONITOR_TIMEOUT=1200 \
+  gh-actions-monitor run RUN_ID --repo OWNER/REPO
+```
+
+The selected `timeout` or `gtimeout` status is passed through unchanged;
+GNU-style timeout commands commonly return `124` on expiry.
+
+### Unique per-run logs
+
+`GH_ACTIONS_MONITOR_LOG_DIR` is the safe global opt-in. The wrapper creates the
+directory and uses `mktemp` to allocate a unique file for each invocation, so
+concurrent runs never share a writer:
+
+```sh
+GH_ACTIONS_MONITOR_LOG_DIR=.tmp/logs/gh-actions-monitor \
+  gh-actions-monitor run RUN_ID --repo OWNER/REPO --timeout 1200
+```
+
+`GH_ACTIONS_MONITOR_LOG` remains the explicit per-command override and takes
+precedence over the directory:
+
+```sh
+GH_ACTIONS_MONITOR_LOG=.tmp/logs/monitor_00.txt \
+  gh-actions-monitor run RUN_ID --repo OWNER/REPO
+```
+
+Built-in logging tees combined stdout/stderr while preserving the Lua tool's
+exit status.
+
+## Dependencies and progressive disclosure
+
+Required:
+
+- `gh`
+- `jq`
+- LuaJIT, or `lua` for the Lua 5.1 API
+
+Optional:
+
+- `timeout` or `gtimeout`, only with `GH_ACTIONS_MONITOR_TIMEOUT`
+- `tee`, with either logging variable
+- `mktemp`, with `GH_ACTIONS_MONITOR_LOG_DIR` when no explicit log file is set
+- `actionlint`, for workflow validation
+- `shellcheck`, for wrapper linting
+
+`timeout` may be absent on macOS. Coreutils provides `gtimeout` and may expose
+`timeout` through `libexec/gnubin`. Check with `command -v timeout` and
+`command -v gtimeout`; ask before installing anything.
+
+Before enabling global defaults, check availability with `command -v`, explain
+that an external timeout can terminate a legitimately long run and that logs
+may contain repository or run metadata, and ask before editing a shell profile.
+After approval, these zsh lines enable the wrapper, a 30-minute external
+timeout, and private per-invocation logs:
+
+```zsh
+export PATH="$HOME/.config/opencode/skills/gh-actions-monitor/gh-actions-monitor:$PATH"
+export GH_ACTIONS_MONITOR_TIMEOUT=1800
+export GH_ACTIONS_MONITOR_LOG_DIR="$HOME/.local/state/gh-actions-monitor"
+```
+
+## Proven operating discipline
+
+The wrapper fixes the wait, but the surrounding agent discipline still
+matters.
+
+### Pause before inspecting a fresh run
+
+GitHub needs a moment to register a push or PR event. Do not immediately assume
+that an empty run list means failure. Use a short bounded pause, then query:
+
+```sh
+sleep 5
+timeout 15 gh run list --repo OWNER/REPO --branch BRANCH --limit 4
+```
+
+### Use stable job IDs
+
+For targeted reruns and failure inspection, use the job's stable `databaseId`,
+not the number from a browser URL:
+
+```sh
+timeout 30 gh run view RUN_ID --repo OWNER/REPO --json jobs \
+  --jq '.jobs[] | {name, databaseId, conclusion, url}'
+```
+
+```sh
+gh run rerun RUN_ID --repo OWNER/REPO --job DATABASE_ID
+```
+
+### Prefer one blocking monitor
+
+Do not replace the monitor with repeated manual polling. Do not cancel an
+active run just to accelerate iteration. Wait for it to settle, then rerun only
+failed or cancelled jobs when appropriate.
+
+### Keep logs complete and attributable
+
+Write logs under the gitignored `.tmp/` directory. Use one numbered clobber
+file per command, or let `GH_ACTIONS_MONITOR_LOG_DIR` allocate the unique file.
+Never give one file two writers.
+
+Do not use `head` or `tail` on a live log to guess what happened. Read the
+whole captured file, or grep the tee'd file for the relevant run, job, or
+error. Record the run ID, head SHA, and exact log path in the handover.
+
+When using a manual `tee` pipeline, enable `pipefail` so `tee` cannot mask the
+monitor's exit status:
+
+```zsh
+setopt pipefail
+gh-actions-monitor run RUN_ID --repo OWNER/REPO --timeout 1200 2>&1 \
+  | tee .tmp/logs/monitor_00.txt
+```
+
+```bash
+set -o pipefail
+gh-actions-monitor run RUN_ID --repo OWNER/REPO --timeout 1200 2>&1 \
+  | tee .tmp/logs/monitor_00.txt
+```
+
+### Validate workflows before pushing
+
+Use `actionlint` and make intentional exceptions explicit:
+
+```sh
+actionlint \
+  -ignore 'label "custom-runner-[^"]+" is unknown' \
+  -ignore 'SC2046' \
+  -ignore 'SC2086' \
+  .github/workflows/build.yml
+```
+
+Treat separately named workflows such as Build and Pages as separate
+validation lanes, not duplicate builds.
+
+## Raw Lua escape hatch
+
+The wrapper is optional. Bypass runtime detection and wrapper controls by
+invoking the canonical tool directly:
+
+```sh
+luajit gh-actions-monitor/gh-actions-monitor.lua run RUN_ID --repo OWNER/REPO
+```
+
+The operational goal is simple: never let a CI wait become a blind sleep, and
+never let a pipeline hide the status that matters.
+
+------------------------------------------------------------------------
 Source: https://prompt-cult.github.io/prompt-cult/articles/mistral-vibe-ticketing.md
 
 # mistral-vibe-ticketing

@@ -19,7 +19,7 @@ catalogued as standalone skills.
 | [vanilla-pod-js](https://github.com/prompt-cult/prompt-cult) | Framework-free browser JavaScript with generated JTD validators, frozen data at the trust boundary, typed NDJSON fetchers, and JSDoc checking without transpiling | [SKILL.md](https://github.com/prompt-cult/prompt-cult/blob/main/skills/vanilla-pod-js/SKILL.md) |
 | [deleting-dead-code](https://github.com/prompt-cult/deleting-dead-code) | Deletion-first rationalisation of git-tracked code and documentation, with explicit checks before removing whole files | [SKILL.md](https://github.com/prompt-cult/deleting-dead-code/blob/main/SKILL.md) |
 | [codex-chat-history](https://github.com/prompt-cult/codex-chat-history) | Backup, search, inspect, and export Codex CLI session rollout JSONL | [SKILL.md](https://github.com/prompt-cult/codex-chat-history/blob/main/codex_chat_history/SKILL.md) |
-| [gh-actions-monitor](https://github.com/prompt-cult/gh-action-monitor) | Blocking poll loop over fresh GitHub Actions run and PR-check state when `gh --watch` is not sufficient | [SKILL.md](https://github.com/prompt-cult/gh-action-monitor/blob/main/gh-actions-monitor/SKILL.md) |
+| [gh-actions-monitor](https://github.com/prompt-cult/gh-action-monitor) | Blocking poll loop over fresh GitHub Actions run and PR-check state when `gh --watch` stalls agentic harnesses; POSIX wrapper with bounded timeout and unique per-run logs | [SKILL.md](https://github.com/prompt-cult/gh-action-monitor/blob/main/gh-actions-monitor/SKILL.md) |
 | [git-veil-everyday](https://github.com/prompt-cult/git-veil) | Everyday encrypted-secret workflow for repositories already using git-veil | [SKILL.md](https://github.com/prompt-cult/git-veil/blob/main/SKILL.md) |
 | [stardust-search-template](https://github.com/prompt-cult/stardust-search-template) | Provision an IPv6-only Scaleway Stardust search service with OpenResty, FastAPI, Whoosh, bearer auth, and HTTPS | [SKILL.md](https://github.com/prompt-cult/stardust-search-template/blob/main/skills/stardust-search-template/SKILL.md) |
 | [total-recall](https://github.com/prompt-cult/total-recall) | Mine, index, search, and summarise agent session history across OpenCode, Vibe, Codex, and Pi through an MCP server or CLI | [skills/](https://github.com/prompt-cult/total-recall/tree/main/skills) |
@@ -43,3 +43,6 @@ catalogued as standalone skills.
 
 The published catalog lives at
 <https://prompt-cult.github.io/prompt-cult/> (served from `docs/`).
+
+Operator guide: [Stop waiting blind on GitHub Actions](docs/posts/gh-actions-monitor.html).
+简体中文：[不要再盲目等待 GitHub Actions](docs/posts/gh-actions-monitor-cn.html)。

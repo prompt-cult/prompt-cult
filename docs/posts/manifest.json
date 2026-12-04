@@ -61,6 +61,26 @@
       "article": "posts/lua-lunet-tbio-core-week-article.html"
     },
     {
+      "slug": "gh-actions-monitor-cn",
+      "title": "不要再盲目等待 GitHub Actions",
+      "excerpt": "gh-actions-monitor 是一个小型轮询工具，适用于需要获取 GitHub Actions 运行或 PR 检查最新状态、又不愿信任 gh --watch 的代理。仓库： prompt-cult/gh-action-monitor。 0.2.3 版本新增了安全的全局日志 opt-in，每次调用都会生成唯一文件。",
+      "source": "articles/gh-actions-monitor-cn.md",
+      "permalink": "posts/gh-actions-monitor-cn.html",
+      "article": "posts/gh-actions-monitor-cn-article.html",
+      "date": "2026-12-04",
+      "description": "gh watch 为什么会让代理式 harness 停滞，以及 gh-actions-monitor 如何恢复有界、可观察的 CI 轮询。"
+    },
+    {
+      "slug": "gh-actions-monitor",
+      "title": "Stop waiting blind on GitHub Actions",
+      "excerpt": "gh-actions-monitor is a small polling tool for agents that need fresh GitHub Actions run or PR-check state without trusting gh --watch. Repository: prompt-cult/gh-action-monitor. Version 0.2.3 adds a safe global logging opt-in with a unique file for every invocation.",
+      "source": "articles/gh-actions-monitor.md",
+      "permalink": "posts/gh-actions-monitor.html",
+      "article": "posts/gh-actions-monitor-article.html",
+      "date": "2026-12-04",
+      "description": "Why gh watch stalls agentic harnesses and how gh-actions-monitor restores bounded, observable CI polling."
+    },
+    {
       "slug": "mistral-vibe-ticketing",
       "title": "mistral-vibe-ticketing",
       "excerpt": "mistral-vibe-ticketing provides a Jira-like experience for opencode agents using a single SQLite database.",
