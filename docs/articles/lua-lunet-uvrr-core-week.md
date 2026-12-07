@@ -1,6 +1,6 @@
 # Week note: lua-lunet/uvrr-core
 
-[`uvr-core`](https://lua-lunet.github.io/uvr-core/) — Unbounded Viewstamped
+[`uvr-core`](https://unboundedviewstampedreplication.github.io/uvr-core/) — Unbounded Viewstamped
 Replication Revisited — as an embeddable, FFI-friendly, sans-I/O
 replication core. Repository:
 [`lua-lunet/uvr-core`](https://github.com/lua-lunet/uvr-core)

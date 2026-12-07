@@ -48,7 +48,7 @@ builds validators. Top stuff. But Java is not cool, the cool kids code Python, R
 Let's parse the JTD in Rust, and then generate code in any of Rust, Python, JavaScript or Lua! No interpreter, no AST at runtime, zero dependencies in the generated code.
 The Rust output runs in a Rust server, or compiles to WASM and loads in the
 browser for genuinely high-performance validation of JSON. You can try it in
-the [live playground](https://simbo1905.github.io/jtd-wasm/) before you
+the [live playground](https://prompt-cult.github.io/json-type-definition-RFC-8927/) before you
 install anything, and the whole thing is checked against the
 [official JTD compliance suite](https://github.com/jsontypedef/json-typedef-spec)
 (316 tests).

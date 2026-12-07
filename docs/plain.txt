@@ -79,7 +79,7 @@ Source: https://prompt-cult.github.io/prompt-cult/articles/lua-lunet-uvrr-core-w
 
 # Week note: lua-lunet/uvrr-core
 
-[`uvr-core`](https://lua-lunet.github.io/uvr-core/) — Unbounded Viewstamped
+[`uvr-core`](https://unboundedviewstampedreplication.github.io/uvr-core/) — Unbounded Viewstamped
 Replication Revisited — as an embeddable, FFI-friendly, sans-I/O
 replication core. Repository:
 [`lua-lunet/uvr-core`](https://github.com/lua-lunet/uvr-core)
@@ -774,7 +774,7 @@ builds validators. Top stuff. But Java is not cool, the cool kids code Python, R
 Let's parse the JTD in Rust, and then generate code in any of Rust, Python, JavaScript or Lua! No interpreter, no AST at runtime, zero dependencies in the generated code.
 The Rust output runs in a Rust server, or compiles to WASM and loads in the
 browser for genuinely high-performance validation of JSON. You can try it in
-the [live playground](https://simbo1905.github.io/jtd-wasm/) before you
+the [live playground](https://prompt-cult.github.io/json-type-definition-RFC-8927/) before you
 install anything, and the whole thing is checked against the
 [official JTD compliance suite](https://github.com/jsontypedef/json-typedef-spec)
 (316 tests).
