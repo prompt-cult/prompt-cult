@@ -374,6 +374,9 @@ Visible article body.
             expected, _ = self.build.render_markdown(
                 source.read_text(encoding="utf-8")
             )
+            # print.html lives at docs/, so the build rewrites article-relative
+            # asset links one level shallower; expect the embedded form
+            expected = expected.replace('"../assets/', '"assets/').replace("'../assets/", "'assets/")
             self.assertIn(expected.strip(), print_page)
 
     def test_robots_allows_crawling_and_points_to_sitemap(self):

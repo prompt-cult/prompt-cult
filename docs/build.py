@@ -400,6 +400,9 @@ def render_print(posts, rendered):
     navigation = []
     articles = []
     for post, body in rendered:
+        # print.html lives at docs/, not docs/posts/, so article-relative asset
+        # links must drop one ../ level to keep resolving (test: all local links resolve)
+        body = body.replace('"../assets/', '"assets/').replace("'../assets/", "'assets/")
         navigation.append(
             f'        <li><a href="#{post.slug}">{escape(post.title)}</a></li>'
         )
