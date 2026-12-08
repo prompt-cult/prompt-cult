@@ -12,6 +12,7 @@
 | 技能 | 是什么 | 入口 |
 |---|---|---|
 | [vanilla-pod-js](https://github.com/prompt-cult/prompt-cult) | 无框架的浏览器 JavaScript，带有生成的 JTD 验证器、信任边界处的冻结数据、类型化 NDJSON fetcher，以及无需转译的 JSDoc 检查 | [SKILL.md](https://github.com/prompt-cult/prompt-cult/blob/main/skills/vanilla-pod-js/SKILL.md) |
+| [rodney](https://github.com/simonw/rodney) | 使用 rodney Chrome 自动化 CLI 进行探索性浏览器测试：单个受控会话、微片段的查看/触摸/输入步骤，以及严禁脚本化用户流程的规则 | [SKILL.md](https://github.com/prompt-cult/prompt-cult/blob/main/skills/rodney/SKILL.md) |
 | [deleting-dead-code](https://github.com/prompt-cult/deleting-dead-code) | 以删除为先的代码与文档合理化，显式检查后再删除整个文件 | [SKILL.md](https://github.com/prompt-cult/deleting-dead-code/blob/main/SKILL.md) |
 | [codex-chat-history](https://github.com/prompt-cult/codex-chat-history) | 备份、搜索、检查和导出 Codex CLI 会话 rollout JSONL | [SKILL.md](https://github.com/prompt-cult/codex-chat-history/blob/main/codex_chat_history/SKILL.md) |
 | [gh-actions-monitor](https://github.com/prompt-cult/gh-action-monitor) | 当 `gh --watch` 让代理式 harness 停滞后，对最新 GitHub Actions 运行和 PR 检查状态进行阻塞轮询；POSIX 包装脚本提供有界超时和逐次运行唯一日志 | [SKILL.md](https://github.com/prompt-cult/gh-action-monitor/blob/main/gh-actions-monitor/SKILL.md) |
