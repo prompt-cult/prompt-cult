@@ -1,64 +1,69 @@
 ---
 title: "JSON Schema set the dumpster alight, JSON Type Definition puts the fire out"
-description: "How the JSON Schema red-flag moment left me looking for a fire extinguisher, to then find RFC 8927 and generate JTD validators built from ASTs that emit to Java; then JavaScript, Lua, Python, Rust, and WASM."
+description: "How the JSON Schema red-flag moment left me looking for a fire extinguisher, to then find RFC 8927 and generate JTD validators built from ASTs that emit to Java; then JavaScript, Lua, Python, Rust, and WASM. Spicy Takes"
 date: 2026-12-07
 slug: rfc8927-jtd-typed-definitions
 ---
 
-# JSON Schema set the dumpster alight, JSON Type Definition puts the fire out
+# JSON Schema set the dumpster alight; JSON Type Definition puts the fire out 
 
 When I sat down to implement JSON
 Schema using the `java.util.json` incubating Java API I expected a compliance standard that was easy to follow. No such luck. What I found instead was a dumpster fire where no-one is really fully implementing many of the standards and drafts.
 
-It seemed so fundamental. It is made part of MCP, after all. Yet it seemed
-like the JSON Schema artifacts you meet in the wild were generated from
+It seemed so fundamental. It's part of MCP, after all. Yet the JSON Schema artefacts were generated from
 TypeScript definitions rather than there being a first-class contract of the
 shape of the data from which different tooling could generate sub-code for a
-client or a server. There was no "here is the contract" to generate client and server side in the MCP world. I guess the whole AI thing can make a lot of smart people look like they figured out engineering from a chatbot in 2024. I was not
+client or a server. There was no "here is the contract" to generate client- and server-side code in the MCP world. 
+I guess the whole AI thing can make a lot of smart people look like they figured out engineering from a chatbot in 2024. I was not
 able to even figure out what a reasonable subset of JSON Schema to cover would
-be. Looking at implementing JSON Schema is one of those red-flag moments where you need to slowly move to the
-fire escape and then run for the hills.
+be to see which were the core standards; it is a swamp out there. 
+JSON Schema is one of those jumped-the-shark moments where you need to move to the slowly
+exit and then run for the hills.
 
 When I found
 [RFC 8927, the JSON Type Definition (JTD)](https://www.rfc-editor.org/rfc/rfc8927),
-the contrast was stark. It had a full RFC spec. It had a compatibility suite.
-It has a reasonable-sized test suite. There were some of the usual vagaries about whether you
-accept strict or non-strict interpretations, but there was not a vast amount
-to do. A tiny closed vocabulary, one compliance suite, done.
+the contrast was night and day. It had a nice need RFC spec. It had a compatibility suite.
+It has a reasonable-sized compatibility test suite. There were some of the usual strict or non-strict 
+interpretations, but there was not a vast amount
+to do. A tiny closed vocabulary, a nice-sized compliance suite. 
 
-## The Java evolution: strict by default
+# What We Built
 
-So then I went and did some building to implement JTD in Java against the upcoming `java.util.json` API in Java, I could mechanically get it to pass all the
-tests and make a choice to be strict. In Java that made sense: be strict by
+To cut to the chase, here is my online demo [live playground](https://prompt-cult.github.io/json-type-definition-RFC-8927/) the engine is checked against the
+[official JTD compliance suite](https://github.com/jsontypedef/json-typedef-spec)
+(316 tests). Here is a gif where the demo. schema is on the right, the JSON to check is on the left, with valid JSON we get green, it has examples of bad JSON and you get the red validation errors:
+
+![The jtd-codegen live playground: a JTD schema on the left, generated JavaScript and WASM validators on the right](../assets/jtd-playground.gif)
+
+Rust-to-Rust-to-WASM that works in browser mode. The tooling can also generate Python, Lua, or JavaScript code. 
+
+Yet I did not start there.  My first encounters were with Java. No, not the horrid old Java from decades past. The new super cool meta-programming with AST and generates code-it-like-you-know-modern-programming sort of cool kids' stuff. 
+
+## The Java `java.util.json` JTD-to-AST-to-Classfile Fun
+
+I first implement RFC 8927 JTD in Java to show off the new  
+`java.util.json` API.  The code lives in
+[`json-java21-jtd` and `json-java21-jtd-codegen`](https://github.com/simbo1905/java.util.json.Java21),
+part of my backport project for `java.util.json`, which is now in preview
+toward Java 28. 
+
+I could mechanically get it to pass all the
+strict tests. In Java that made sense: be strict by
 default, with opt-in for non-compliance. Listening to Brian Goetz, the Java
 language architect, you learn that lots of places where there were good ideas
 and optionality ended up creating security problems. He also makes me laugh. So the new Java world is
 strict by default, and you opt into any vagaries that carry risk. It was an
-easy decision. With the Java 24 class-file API, so you no longer have to use ASM
+easy decision. 
+
+With the Java 24 class-file API, you no longer have to use ASM
 or another bytecode library: you can use the actual JVM to create classes. So
-I did a version that compiles a class on the fly to implement the validator.
-Top stuff. The code lives in
-[`json-java21-jtd` and `json-java21-jtd-codegen`](https://github.com/simbo1905/java.util.json.Java21),
-part of my backport project for `java.util.json`, which is now in preview
-toward Java 28. In my humble opinion: a nice little metaprogramming engine that
-builds validators. Top stuff. But Java is not cool, the cool kids code Python, Rust and JavaScript. Well, the super cool kids code Lua. Let's do it!
+I built some code that parses the JTD JSON and compiles a class on the fly to implement the validator.
+Top stuff.In my humble opinion: a nice little metaprogramming engine that
+builds validators. Top stuff. But the cool kids code Python, Rust and JavaScript. Well, the super cool kids code Lua. Let's do it!
 
-## JTD AST insight: generate all the things
+## JTD AST insight is to generate all the things
 
-Let's parse the JTD in Rust, and then generate code in any of Rust, Python, JavaScript or Lua! No interpreter, no AST at runtime, zero dependencies in the generated code.
-The Rust output runs in a Rust server, or compiles to WASM and loads in the
-browser for genuinely high-performance validation of JSON. You can try it in
-the [live playground](https://prompt-cult.github.io/json-type-definition-RFC-8927/) before you
-install anything, and the whole thing is checked against the
-[official JTD compliance suite](https://github.com/jsontypedef/json-typedef-spec)
-(316 tests).
-
-![The jtd-codegen live playground: a JTD schema on the left, generated JavaScript and WASM validators on the right](../assets/jtd-playground.gif)
-
-That code is
-[`prompt-cult/json-type-definition-RFC-8927`](https://github.com/prompt-cult/json-type-definition-RFC-8927).
-A build-time tool that takes your RFC 8927 schema, which is just a JSON file,
-and generates your validator:
+How about we parse the JTD in Rust to an AST, and then generate code in Rust, Python, JavaScript or Lua! No interpreter, no AST at runtime, zero dependencies in the generated code. Something like this! 
 
 ```bash
 jtd-codegen --target js     schema.json > validator.mjs
@@ -67,10 +72,45 @@ jtd-codegen --target python schema.json > validator.py
 jtd-codegen --target rust   schema.json > validator.rs
 ```
 
+The code is
+[`prompt-cult/json-type-definition-RFC-8927`](https://github.com/prompt-cult/json-type-definition-RFC-8927).
+It is a build-time tool that takes your RFC 8927 schema, which is just a JSON file,
+and generates your validator.
+
+The Rust program builds an AST and we walk the AST to generate code in any language. Once again. you can try it in
+the [live playground](https://prompt-cult.github.io/json-type-definition-RFC-8927/) before you
+install anything. 
+
+There is even a buch of skills in the repo at [prompt-cult/json-type-definition-RFC-8927/skills](https://github.com/prompt-cult/json-type-definition-RFC-8927/tree/master/skills)
+
+
 ## Why the typed-definitions stance wins
 
-A JSON Schema file is documentation your validator reads at runtime. A JTD schema
-is a type your build compiles. When the contract matters, compile it:
+A JSON Schema file is documentation your validator reads at runtime. Here is the simple User type
+
+```JavaScript
+{
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "age": {
+      "type": "int32"
+    },
+    "email": {
+      "type": "string"
+    }
+  },
+  "optionalProperties": {
+    "phone": {
+      "type": "string"
+    }
+  }
+}
+```
+
+A JTD schema
+is a type your build compiles. That type is JSON documentation that you compile:
 
 - **Closed world by default.** Absent keys are errors, not surprises. No
   `additionalProperties` finger-crossing, no dialect differences between
@@ -83,12 +123,14 @@ is a type your build compiles. When the contract matters, compile it:
   is exactly what you want: anything the contract did not declare is drift,
   and you reject it at the boundary.
 
-The honest trade: JTD cannot express conditionals, regex, or numeric ranges,
+JTD cannot express conditionals, regex, or numeric ranges,
 because a static type system cannot either, and it refuses to smuggle dynamic
 predicates into a typed contract. If you need open-world descriptive
-documents, JSON Schema is the fire your dumpster needs.
+documents, JSON Schema is the fire your dumpster longs for.
 
 I genuinely think I did all of the above, the whole multi-language engine, in
 less time than anybody can spend finding their way through the tar pit that is
-the JSON Schema situation. One RFC, one test suite, one AST, and the
-contract your whole stack compiles against. If only more engineers in the world knew that more is less and less is more. Oh well. Some day.
+the JSON Schema debacle. One neat RFC, one test suite, one AST, and the
+contract your whole stack compiles against. 
+If only more engineers knew that more is less and less is more. 
+Oh well. Some day.
