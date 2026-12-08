@@ -27,7 +27,7 @@ It has a reasonable-sized compatibility test suite. There were some of the usual
 interpretations, but there was not a vast amount
 to do. A tiny closed vocabulary, a nice-sized compliance suite. 
 
-# What We Built
+# What Was Built
 
 To cut to the chase, here is my online demo [live playground](https://prompt-cult.github.io/json-type-definition-RFC-8927/) the engine is checked against the
 [official JTD compliance suite](https://github.com/jsontypedef/json-typedef-spec)
@@ -130,7 +130,7 @@ documents, JSON Schema is the fire your dumpster longs for.
 
 I genuinely think I did all of the above, the whole multi-language engine, in
 less time than anybody can spend finding their way through the tar pit that is
-the JSON Schema debacle. One neat RFC, one test suite, one AST, and the
+the JSON Schema debacle. One neat RFC, one manageable compatibility suite, a tight AST, and the
 contract your whole stack compiles against. 
 If only more engineers knew that more is less and less is more. 
 Oh well. Some day.
