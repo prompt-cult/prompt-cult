@@ -17,12 +17,12 @@ client or a server. There was no "here is the contract" to generate client- and 
 I guess the whole AI thing can make a lot of smart people look like they figured out engineering from a chatbot in 2024. I was not
 able to even figure out what a reasonable subset of JSON Schema to cover would
 be to see which were the core standards; it is a swamp out there. 
-JSON Schema is one of those jumped-the-shark moments where you need to move to the slowly
+JSON Schema is one of those jumped-the-shark moments where you need to slowly move to the
 exit and then run for the hills.
 
 When I found
 [RFC 8927, the JSON Type Definition (JTD)](https://www.rfc-editor.org/rfc/rfc8927),
-the contrast was night and day. It had a nice need RFC spec. It had a compatibility suite.
+the contrast was night and day. It had a neat RFC spec. It had a compatibility suite.
 It has a reasonable-sized compatibility test suite. There were some of the usual strict or non-strict 
 interpretations, but there was not a vast amount
 to do. A tiny closed vocabulary, a nice-sized compliance suite. 
@@ -31,17 +31,17 @@ to do. A tiny closed vocabulary, a nice-sized compliance suite.
 
 To cut to the chase, here is my online demo [live playground](https://prompt-cult.github.io/json-type-definition-RFC-8927/) the engine is checked against the
 [official JTD compliance suite](https://github.com/jsontypedef/json-typedef-spec)
-(316 tests). Here is a gif where the demo. schema is on the right, the JSON to check is on the left, with valid JSON we get green, it has examples of bad JSON and you get the red validation errors:
+(316 tests). Here is a gif where the demo schema is on the right, the JSON to check is on the left, with valid JSON we get green, it has examples of bad JSON and you get the red validation errors:
 
 ![The jtd-codegen live playground: a JTD schema on the left, generated JavaScript and WASM validators on the right](../assets/jtd-playground.gif)
 
-Rust-to-Rust-to-WASM that works in browser mode. The tooling can also generate Python, Lua, or JavaScript code. 
+Rust-to-WASM that works in browser mode. The tooling can also generate Python, Lua, or JavaScript code. 
 
 Yet I did not start there.  My first encounters were with Java. No, not the horrid old Java from decades past. The new super cool meta-programming with AST and generates code-it-like-you-know-modern-programming sort of cool kids' stuff. 
 
 ## The Java `java.util.json` JTD-to-AST-to-Classfile Fun
 
-I first implement RFC 8927 JTD in Java to show off the new  
+I first implemented RFC 8927 JTD in Java to show off the new  
 `java.util.json` API.  The code lives in
 [`json-java21-jtd` and `json-java21-jtd-codegen`](https://github.com/simbo1905/java.util.json.Java21),
 part of my backport project for `java.util.json`, which is now in preview
@@ -58,7 +58,7 @@ easy decision.
 With the Java 24 class-file API, you no longer have to use ASM
 or another bytecode library: you can use the actual JVM to create classes. So
 I built some code that parses the JTD JSON and compiles a class on the fly to implement the validator.
-Top stuff.In my humble opinion: a nice little metaprogramming engine that
+Top stuff. In my humble opinion: a nice little metaprogramming engine that
 builds validators. Top stuff. But the cool kids code Python, Rust and JavaScript. Well, the super cool kids code Lua. Let's do it!
 
 ## JTD AST insight is to generate all the things
@@ -77,18 +77,18 @@ The code is
 It is a build-time tool that takes your RFC 8927 schema, which is just a JSON file,
 and generates your validator.
 
-The Rust program builds an AST and we walk the AST to generate code in any language. Once again. you can try it in
+The Rust program builds an AST and we walk the AST to generate code in any language. Once again, you can try it in
 the [live playground](https://prompt-cult.github.io/json-type-definition-RFC-8927/) before you
 install anything. 
 
-There is even a buch of skills in the repo at [prompt-cult/json-type-definition-RFC-8927/skills](https://github.com/prompt-cult/json-type-definition-RFC-8927/tree/master/skills)
+There is even a bunch of skills in the repo at [prompt-cult/json-type-definition-RFC-8927/skills](https://github.com/prompt-cult/json-type-definition-RFC-8927/tree/master/skills)
 
 
 ## Why the typed-definitions stance wins
 
 A JSON Schema file is documentation your validator reads at runtime. Here is the simple User type
 
-```JavaScript
+```javascript
 {
   "properties": {
     "name": {
